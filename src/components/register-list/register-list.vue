@@ -77,7 +77,7 @@ const rows = defineModel<Row[]>({ required: true })
             <label class="mb-1 hidden text-xs text-[#4338ca] dark:text-[#a5b4fc] max-[720px]:block" :for="`sn-${row.id}`">序號</label>
             <LiInput
               :id="`sn-${row.id}`"
-              class="border-[#c7d2fe] bg-[#eef2ff] font-medium tracking-[0.04em] focus:border-[#4338ca] dark:border-[#3730a3] dark:bg-[#1e1b4b] dark:focus:border-[#818cf8]"
+              class="border-indigo-200! bg-indigo-50! font-medium! tracking-[0.04em] focus:border-indigo-700! dark:border-indigo-800! dark:bg-indigo-950! dark:focus:border-indigo-400!"
               v-model="row.sn"
               autocomplete="off"
               spellcheck="false"

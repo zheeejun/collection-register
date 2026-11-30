@@ -1,6 +1,6 @@
 export interface LiButtonProps {
   variant?: 'primary' | 'quiet' | 'plain'
-  textSize?: 'xs' | 'sm' | 'base' | 'lg'
+  size?: 'sm' | 'md' | 'lg'
   /** Indicates the second click will confirm a destructive action. */
   armed?: boolean
 }
