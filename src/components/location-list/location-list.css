@@ -7,8 +7,9 @@
 
 .location-card {
   padding: 22px;
-  border: 1px solid var(--line);
+  border: 1px solid #e5e7f0;
   border-radius: 9px;
+  color: #222640;
   overflow-wrap: anywhere;
 }
 
@@ -31,7 +32,7 @@
 
 .location-book-count {
   font-size: 10px;
-  color: var(--muted);
+  color: #6d7288;
 }
 
 .location-card h3 {
@@ -41,7 +42,7 @@
 
 .location-card p {
   margin: 0;
-  color: var(--muted);
+  color: #6d7288;
   font-size: 12px;
 }
 
@@ -71,9 +72,32 @@
 .card-actions {
   display: flex;
   justify-content: space-between;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid #e5e7f0;
   padding-top: 12px;
   margin-top: 18px;
+}
+
+.text-button {
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: #5145a3;
+  font-size: 11px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.text-button:hover {
+  text-decoration: underline;
+}
+
+.text-button:disabled {
+  cursor: not-allowed;
+  opacity: .5;
+}
+
+.danger-text {
+  color: #a86c78;
 }
 
 @media (max-width:520px) {

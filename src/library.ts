@@ -18,6 +18,10 @@ export function addLoanDays(date: string, days = LOAN_DAYS) {
   value.setUTCDate(value.getUTCDate() + days)
   return value.toISOString().slice(0, 10)
 }
+export function initialLoanDueDate(borrowedOn: string) {
+  const dueOn = addLoanDays(borrowedOn)
+  return new Date(`${dueOn}T00:00:00Z`).getUTCDay() === 1 ? addLoanDays(dueOn, 1) : dueOn
+}
 export function renewalBlockReason(book: Book) {
   if (book.status !== 'borrowed') return '只有借閱中的圖書可以續借'
   if (book.hasReservation) return '有人預約，不能續借'

@@ -1,6 +1,96 @@
+.section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 24px;
+}
+
+.section-title h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.section-title p {
+  margin: 5px 0 0;
+  color: #6d7288;
+  font-size: 11px;
+}
+
+.primary-button, .secondary-button {
+  border: 1px solid transparent;
+  border-radius: 7px;
+  padding: 10px 17px;
+  line-height: 1.4;
+  white-space: nowrap;
+  font-size: 12px;
+}
+
+.primary-button {
+  background: #5145a3;
+  color: #fff;
+}
+
+.primary-button:hover {
+  background: #403681;
+}
+
+.secondary-button {
+  background: #fff;
+  color: #595b74;
+  border-color: #dfe0eb;
+}
+
+.secondary-button:hover {
+  background: #f4f2fa;
+}
+
+.text-button {
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: #5145a3;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.text-button:hover {
+  text-decoration: underline;
+}
+
+.primary-button, .secondary-button, .text-button {
+  cursor: pointer;
+}
+
+:is(.primary-button, .secondary-button, .text-button):disabled {
+  cursor: not-allowed;
+  opacity: .5;
+}
+
+.filters :is(input, select) {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 9px 11px;
+  border: 1px solid #dfe1eb;
+  border-radius: 6px;
+  background: #fff;
+  color: #222640;
+}
+
+.search-field input::placeholder {
+  color: #9698a9;
+  font-size: 12px;
+}
+
 .records-panel {
   background: white;
-  border: 1px solid var(--line);
+  color: #222640;
+  border: 1px solid #e5e7f0;
   border-radius: 11px;
   overflow: hidden;
 }
@@ -9,7 +99,7 @@
   border-radius: 4px;
   padding: 0 7px;
   background: #f0eef7;
-  color: var(--accent);
+  color: #5145a3;
   font-size: 11px;
 }
 
@@ -82,10 +172,23 @@
 .empty-library p {
   margin: 0 0 23px;
   font-size: 12px;
-  color: var(--muted);
+  color: #6d7288;
 }
 
 @media (max-width:520px) {
+  .section-title {
+    padding: 18px 15px;
+    gap: 8px;
+  }
+  .section-title h2 {
+    font-size: 14px;
+  }
+  .section-title p {
+    font-size: 10px;
+  }
+  .section-title .primary-button {
+    padding: 9px 11px;
+  }
   .filters {
     padding: 0 15px 16px;
     flex-wrap: wrap;

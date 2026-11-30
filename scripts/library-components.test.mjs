@@ -90,7 +90,7 @@ test('checkout calculates 28 days and resets renewal state on a new loan', async
   assert.equal(editor.bookForm.renewalCount, 0)
   assert.equal(editor.bookForm.dueOn, '2026-12-11')
   await editor.submitBook({ ...toRaw(editor.bookForm), dueOn: '2027-12-31' })
-  assert.equal(store.data.value.books[0].dueOn, '2026-12-11')
+  assert.equal(store.data.value.books[0].dueOn, '2027-12-31')
   assert.equal(store.data.value.books[0].renewalCount, 0)
 })
 
@@ -110,10 +110,10 @@ test('a reservation blocks renewal; clearing it permits exactly one 28-day exten
   await editor.renewBook(staleBook)
   assert.match(store.error.value, /已續借一次/)
   assert.equal(store.data.value.books[0].dueOn, '2026-12-27')
-  // Editing metadata cannot clear the stored renewal count or extend a due date.
+  // Editing the due date preserves the stored renewal count.
   await editor.submitBook({ ...toRaw(store.data.value.books[0]), renewalCount: 0, dueOn: '2028-01-01', title: '修改書名' })
   assert.equal(store.data.value.books[0].renewalCount, 1)
-  assert.equal(store.data.value.books[0].dueOn, '2026-12-27')
+  assert.equal(store.data.value.books[0].dueOn, '2028-01-01')
 })
 
 test('failed saves retain reservation, renewal count and dates; returned books cannot renew', async () => {
@@ -169,7 +169,10 @@ test('borrowed forms and lists expose the reservation checkbox and disable prohi
   const borrowed = { ...book, status: 'borrowed', borrowedOn: '2026-11-01', dueOn: '2026-11-29', hasReservation: true, renewalCount: 0 }
   const form = await renderToString(createSSRApp(BookForm, { initial: borrowed, locations: [location] }))
   assert.match(form, /<input\b(?=[^>]*type="checkbox")(?=[^>]*\bchecked\b)[^>]*>/)
-  assert.match(form, /type="date"[^>]*readonly/)
+  const dueInput = form.match(/<input\b(?=[^>]*type="date")(?=[^>]*value="2026-11-29")[^>]*>/)?.[0]
+  assert.ok(dueInput)
+  assert.match(dueInput, /\bmin="2026-11-01"/)
+  assert.doesNotMatch(dueInput, /\breadonly\b/)
   const { default: BookTable } = await server.ssrLoadModule('/src/components/book-table/book-table.vue')
   const render = books => renderToString(createSSRApp(BookTable, { books, locations: [location], page: 'borrowed', today: '2026-11-13' }))
   const reserved = await render([borrowed])
@@ -180,6 +183,30 @@ test('borrowed forms and lists expose the reservation checkbox and disable prohi
   const renewalButton = available.match(/<button\b[^>]*title="從原到期日延長 28 天"[^>]*>/)?.[0]
   assert.ok(renewalButton)
   assert.doesNotMatch(renewalButton, /\bdisabled\b/)
+})
+
+test('borrowing dates skip Monday and a manual due date can be submitted', async () => {
+  const store = fixture()
+  store.today.value = '2026-11-30'
+  const editor = useLibraryEditor(store, ref('borrowed'))
+  editor.editBook()
+  assert.equal(editor.bookForm.dueOn, '2026-12-29')
+  editor.prepareBorrow(store.data.value.books[0])
+  assert.equal(editor.bookForm.dueOn, '2026-12-29')
+
+  const { default: BookForm } = await server.ssrLoadModule('/src/components/book-form/book-form.ts')
+  let submitted
+  const { form, updateBorrowedOn, submit } = BookForm.setup({ initial: editor.bookForm }, {
+    emit: (_event, value) => { submitted = value },
+  })
+  updateBorrowedOn('2026-12-01')
+  assert.equal(form.dueOn, '2026-12-29')
+  updateBorrowedOn('2026-12-07')
+  assert.equal(form.dueOn, '2027-01-05')
+  form.dueOn = '2027-01-04'
+  submit()
+  await editor.submitBook(submitted)
+  assert.equal(store.data.value.books[0].dueOn, '2027-01-04')
 })
 
 test('shared controls forward native form attributes and render through their public exports', async () => {

@@ -23,5 +23,32 @@ const model = computed({
 </script>
 
 <template>
-  <input v-model="model" :type="type" class="min-h-10 w-full min-w-0 rounded-md border border-gray-200 bg-white px-3 py-2 text-gray-900 placeholder:text-xs placeholder:text-gray-400 hover:border-gray-300 focus:border-indigo-500 focus:outline-2 focus:outline-indigo-500 disabled:cursor-not-allowed disabled:opacity-50">
+  <input v-model="model" :type="type" class="li-input" />
 </template>
+
+<style scoped>
+@reference "../../styles/theme.css";
+
+@layer components {
+  .li-input {
+    @apply h-11 w-full min-w-0 rounded-md border border-[color:light-dark(#dfe1eb,#2a3937)] bg-[light-dark(#fff,#0f1918)] px-3 py-0;
+    @apply font-body text-base/[normal] font-normal text-[color:light-dark(#222640,#e7efed)];
+  }
+
+  .li-input::placeholder {
+    @apply text-[color:light-dark(#9698a9,#98a9a5)] opacity-70;
+  }
+
+  .li-input:hover {
+    @apply border-[color:light-dark(#aebab5,#3e504d)];
+  }
+
+  .li-input:focus {
+    @apply border-[color:light-dark(#5145a3,#818cf8)] outline-2 outline-solid outline-offset-0 outline-[color:light-dark(#5145a3,#818cf8)];
+  }
+
+  .li-input:disabled {
+    @apply cursor-not-allowed opacity-50;
+  }
+}
+</style>

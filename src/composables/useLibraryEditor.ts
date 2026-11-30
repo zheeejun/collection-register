@@ -3,7 +3,7 @@ import type { Ref } from 'vue'
 import type { Book, LibraryLocation } from '../library'
 import type { Page } from '../app/app.interface'
 import type { LibraryStore } from './useLibraryStore'
-import { addLoanDays, LOAN_DAYS, renewalBlockReason } from '../library'
+import { addLoanDays, initialLoanDueDate, renewalBlockReason } from '../library'
 
 export function useLibraryEditor(store: LibraryStore, page: Ref<Page>) {
   const { data, today, error, commit, snapshot } = store
@@ -28,7 +28,7 @@ export function useLibraryEditor(store: LibraryStore, page: Ref<Page>) {
       status: page.value === 'reserved' ? 'reserved' : page.value === 'borrowed' ? 'borrowed' : 'available',
       reservedOn: page.value === 'reserved' ? today.value : '',
       borrowedOn: page.value === 'borrowed' ? today.value : '',
-      dueOn: page.value === 'borrowed' ? addLoanDays(today.value) : '',
+      dueOn: page.value === 'borrowed' ? initialLoanDueDate(today.value) : '',
     })
     editor.value = 'book'
   }
@@ -39,7 +39,7 @@ export function useLibraryEditor(store: LibraryStore, page: Ref<Page>) {
   }
 
   function prepareBorrow(book: Book) {
-    editBook({ ...book, status: 'borrowed', borrowedOn: today.value, dueOn: addLoanDays(today.value), hasReservation: false, renewalCount: 0 })
+    editBook({ ...book, status: 'borrowed', borrowedOn: today.value, dueOn: initialLoanDueDate(today.value), hasReservation: false, renewalCount: 0 })
   }
   async function submitBook(form: Book) {
     if (!form.title.trim()) {
@@ -54,6 +54,10 @@ export function useLibraryEditor(store: LibraryStore, page: Ref<Page>) {
       error.value = '請填寫借書日與到期日，到期日不能早於借書日。'
       return
     }
+    if (form.status === 'borrowed' && (!addLoanDays(form.borrowedOn) || !addLoanDays(form.dueOn))) {
+      error.value = '請填寫有效的借書日期與到期日。'
+      return
+    }
     if (form.status === 'reserved' && !form.reservedOn) {
       error.value = '請填寫預約日期。'
       return
@@ -61,15 +65,6 @@ export function useLibraryEditor(store: LibraryStore, page: Ref<Page>) {
     const previous = data.value.books.find(item => item.id === form.id)
     const continuingLoan = previous?.status === 'borrowed' && form.status === 'borrowed'
     const renewalCount = continuingLoan ? previous.renewalCount ?? 0 : 0
-    const dueOn = form.status === 'borrowed'
-      ? continuingLoan && previous.borrowedOn === form.borrowedOn
-        ? previous.dueOn
-        : addLoanDays(form.borrowedOn, LOAN_DAYS * (renewalCount + 1))
-      : form.dueOn
-    if (form.status === 'borrowed' && !dueOn) {
-      error.value = '請填寫有效的借書日期。'
-      return
-    }
     const next = snapshot()
     const book = {
       ...toRaw(form),
@@ -77,7 +72,6 @@ export function useLibraryEditor(store: LibraryStore, page: Ref<Page>) {
       title: form.title.trim(),
       author: form.author.trim(),
       sn: form.sn.trim(),
-      dueOn,
       renewalCount,
       hasReservation: form.status === 'borrowed' && !!form.hasReservation,
     }

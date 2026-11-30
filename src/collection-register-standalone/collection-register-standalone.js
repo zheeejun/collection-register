@@ -142,20 +142,29 @@
     var addable = typed && locs.indexOf(typed) < 0 && locs.length < MAXLOC;
     locMenu.replaceChildren();
     items.forEach(function (v) {
-      var d = document.createElement('div'); d.className = 'mi';
-      var b = document.createElement('li-button'); b.type = 'button'; b.className = 'pick'; b.setAttribute('role', 'option');
+      var d = document.createElement('div'); d.className = 'flex items-center';
+      var b = document.createElement('li-button'); b.type = 'button';
+      b.className = 'pick min-w-0 flex-1 cursor-pointer rounded-[5px] border-0 bg-transparent px-2.5 py-[9px] text-left ' +
+        'font-body text-[18px]/[1.4] wrap-anywhere text-ink [&:hover]:bg-accent-soft [&.on]:bg-accent-soft [&.cur]:font-bold [&.cur]:text-accent';
+      b.setAttribute('role', 'option');
       b.dataset.v = v; b.textContent = v; if (v === typed) b.classList.add('cur');
-      var x = document.createElement('li-button'); x.type = 'button'; x.className = 'rm'; x.dataset.rm = v;
+      var x = document.createElement('li-button'); x.type = 'button';
+      x.className = 'size-8 flex-none cursor-pointer rounded-[5px] border-0 bg-transparent text-[18px]/none text-muted ' +
+        '[&:hover]:bg-danger-soft [&:hover]:text-danger';
+      x.dataset.rm = v;
       x.setAttribute('aria-label', '從清單移除 ' + v); x.title = '從清單移除'; x.textContent = '×';
       d.appendChild(b); d.appendChild(x); locMenu.appendChild(d);
     });
     if (!items.length && !addable) {
-      var n = document.createElement('div'); n.className = 'none';
+      var n = document.createElement('div'); n.className = 'p-2.5 text-[16px] text-muted';
       n.textContent = locs.length ? '沒有符合的地點' : '清單還是空的。在欄位輸入地點後，可以加入清單。';
       locMenu.appendChild(n);
     }
     if (addable) {
-      var ad = document.createElement('li-button'); ad.type = 'button'; ad.className = 'addloc';
+      var ad = document.createElement('li-button'); ad.type = 'button';
+      ad.className = 'addloc mt-1 block w-full cursor-pointer rounded-b-[5px] border-0 border-t border-line bg-transparent p-2.5 ' +
+        'text-left font-body text-[16px]/[1.4] font-medium wrap-anywhere text-accent first:mt-0 first:rounded-[5px] first:border-t-0 ' +
+        '[&:hover]:bg-accent-soft [&.on]:bg-accent-soft';
       ad.textContent = '＋ 將「' + typed + '」加入清單'; locMenu.appendChild(ad);
     }
     menuAct = -1;

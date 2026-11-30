@@ -38,19 +38,19 @@
         </option>
       </LiSelect>
     </LiFormField>
-    <p v-if="!locations.length" class="form-help">請先到「實際館藏地點」新增地點，之後即可選用。</p>
+    <p v-if="!locations.length" class="form-help text-amber-700">請先到「實際館藏地點」新增地點，之後即可選用。</p>
     <LiFormField v-if="form.status === 'reserved'" label="預約日期" required>
       <LiInput v-model="form.reservedOn" type="date" required />
     </LiFormField>
     <template v-if="form.status === 'borrowed'">
       <LiFormField label="借書日期" required>
-        <LiInput v-model="form.borrowedOn" type="date" required :max="form.dueOn || undefined" />
+        <LiInput :model-value="form.borrowedOn" type="date" required @update:model-value="updateBorrowedOn" />
       </LiFormField>
       <LiFormField label="到期日" required>
-        <LiInput v-model="form.dueOn" type="date" required readonly />
+        <LiInput v-model="form.dueOn" type="date" required :min="form.borrowedOn || undefined" />
       </LiFormField>
       <LiCheckbox v-model="form.hasReservation" class="full-width" :disabled="saving" label="有人預約，不能續借" />
-      <p class="form-help full-width">借期 28 天，最多續借一次；續借從原到期日延長 28 天。目前已續借 {{ form.renewalCount || 0 }} 次。</p>
+      <!--<p class="form-help full-width">到期日預設為借書日期加 28 天，遇星期一順延至星期二，也可手動修改。續借可從到期日延長 28 天，限一次。目前已續借 {{ form.renewalCount || 0 }} 次。</p>-->
     </template>
     <LiFormField label="備註" class="full-width">
       <LiTextarea v-model="form.notes" maxlength="2000" rows="2" placeholder="留下閱讀筆記或取書資訊" />

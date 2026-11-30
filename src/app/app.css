@@ -1,34 +1,21 @@
 .library-app {
-  --bg: #f6f7fb;
-  --surface: #fff;
-  --field: #fff;
-  --ink: #222640;
-  --muted: #6d7288;
-  --line: #e5e7f0;
-  --accent: #5145a3;
-  --accent-soft: #eeecf8;
   min-height: 100vh;
-  background: var(--bg);
-  color: var(--ink);
+  background: #f6f7fb;
+  color: #222640;
   font-size: 14px;
   line-height: 1.65;
   color-scheme: light;
 }
 
-.library-app :deep(a) {
-  color: inherit;
-  text-decoration: none;
-}
-
-.library-app :deep(button), .library-app :deep(input), .library-app :deep(select), .library-app :deep(textarea) {
+.library-main :is(button, input) {
   font: inherit;
 }
 
-.library-app :deep(button) {
+.library-main button {
   cursor: pointer;
 }
 
-.library-app :deep(button:disabled) {
+.library-main button:disabled {
   cursor: not-allowed;
   opacity: .5;
 }
@@ -44,9 +31,9 @@
   justify-content: space-between;
   gap: 20px;
   font-size: 11px;
-  color: var(--muted);
+  color: #6d7288;
   padding-bottom: 24px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid #e5e7f0;
 }
 
 .topline time {
@@ -61,7 +48,6 @@
 .import-panel h2 { margin: 0; font-size: 16px; }
 .import-panel p { margin: 8px 0 16px; }
 .backup-label { display: grid; gap: 4px; font-size: 12px; max-width: 100%; }
-.backup-label input { max-width: 100%; }
 
 .page-heading {
   display: flex;
@@ -87,11 +73,11 @@
 
 .page-heading div > p:last-child {
   margin: 9px 0 0;
-  color: var(--muted);
+  color: #6d7288;
   font-size: 12px;
 }
 
-.library-app :deep(.primary-button), .library-app :deep(.secondary-button), .library-app :deep(.danger-button) {
+.primary-button, .secondary-button, .danger-button {
   border: 1px solid transparent;
   border-radius: 7px;
   padding: 10px 17px;
@@ -100,88 +86,53 @@
   font-size: 12px !important;
 }
 
-.library-app :deep(.primary-button) {
-  background: var(--accent);
+.primary-button {
+  background: #5145a3;
   color: #fff;
 }
 
-.library-app :deep(.primary-button:hover) {
+.primary-button:hover {
   background: #403681;
 }
 
-.library-app :deep(.secondary-button) {
+.secondary-button {
   background: #fff;
   color: #595b74;
   border-color: #dfe0eb;
 }
 
-.library-app :deep(.secondary-button:hover) {
+.secondary-button:hover {
   background: #f4f2fa;
 }
 
-.library-app :deep(.danger-button) {
+.danger-button {
   background: #a53342;
   color: #fff;
 }
 
-.library-app :deep(.section-title) {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 18px;
-  padding: 24px;
-}
-
-.library-app :deep(.section-title h2) {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0;
-  font-size: 16px;
-  font-weight: 650;
-}
-
-.library-app :deep(.section-title p) {
-  margin: 5px 0 0;
-  color: var(--muted);
-  font-size: 11px;
-}
-
-.library-app :deep(input:not([type='checkbox'])), .library-app :deep(select), .library-app :deep(textarea) {
-  background: #fff;
-  color: var(--ink);
+.backup-label input {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 9px 11px;
   border: 1px solid #dfe1eb;
   border-radius: 6px;
-  padding: 9px 11px;
-  min-height: 40px;
-  width: 100%;
-  min-width: 0;
+  background: #fff;
+  color: #222640;
 }
 
-.library-app :deep(input::placeholder), .library-app :deep(textarea::placeholder) {
-  color: #9698a9;
-  font-size: 12px;
-}
-
-.library-app :deep(textarea) {
-  resize: vertical;
-}
-
-.library-app :deep(.text-button) {
+.text-button {
   padding: 4px 0;
   border: 0;
   background: transparent;
-  color: var(--accent);
+  color: #5145a3;
   font-size: 11px !important;
   white-space: nowrap;
 }
 
-.library-app :deep(.text-button:hover) {
+.text-button:hover {
   text-decoration: underline;
-}
-
-.library-app :deep(.danger-text) {
-  color: #a86c78;
 }
 
 .page-footer {
@@ -278,18 +229,5 @@
   .page-heading > button {
     margin-top: 24px;
     padding: 8px 10px;
-  }
-  .library-app :deep(.section-title) {
-    padding: 18px 15px;
-    gap: 8px;
-  }
-  .library-app :deep(.section-title h2) {
-    font-size: 14px;
-  }
-  .library-app :deep(.section-title p) {
-    font-size: 10px;
-  }
-  .library-app :deep(.section-title .primary-button) {
-    padding: 9px 11px;
   }
 }
