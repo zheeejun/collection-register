@@ -135,18 +135,6 @@
   text-decoration: underline;
 }
 
-.page-footer {
-  text-align: center;
-  margin: 30px 0 0;
-  font-size: 9px;
-  letter-spacing: 1.2px;
-  color: #9290a5;
-}
-
-.page-footer span {
-  margin: 0 8px;
-}
-
 .message {
   padding: 12px 16px;
   border-radius: 7px;

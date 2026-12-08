@@ -228,8 +228,25 @@ test('shared controls forward native form attributes and render through their pu
   assert.match(html, /<button type="submit"[^>]*disabled/)
 })
 
+test('breadcrumbs render the current page and hide separators from assistive technology', async () => {
+  const { LiBreadcrumbs } = await server.ssrLoadModule('/src/li-components/index.ts')
+  const html = await renderToString(createSSRApp(LiBreadcrumbs, { items: ['個人閱讀管理', '已借閱'] }))
+  assert.match(html, /<nav aria-label="麵包屑導覽">/)
+  assert.match(html, /<span aria-hidden="true">\/</)
+  assert.match(html, /<span aria-current="page">已借閱<\/span>/)
+})
+
+test('sidebar renders its favicon as an SVG image and marks the current page', async () => {
+  const { default: LibrarySidebar } = await server.ssrLoadModule('/src/components/library-sidebar/library-sidebar.vue')
+  const html = await renderToString(createSSRApp(LibrarySidebar, { page: 'all', counts: { all: 3, reserved: 0, borrowed: 0, locations: 0, 'book-wish': 0, purchased: 0 } }))
+  assert.match(html, /<svg\b[^>]*viewbox="0 0 48 46"/i)
+  assert.match(html, /<image\b[^>]*href="[^"]*favicon\.svg/)
+  assert.doesNotMatch(html, /<li-icon\b/)
+  assert.match(html, /aria-current="page"/)
+})
+
 test('shared feedback, icon buttons and icons render from the common entry point', async () => {
-  const { LiToast, LiIconButton, DragHandleIcon, ChevronDownIcon } = await server.ssrLoadModule('/src/li-components/index.ts')
+  const { LiToast, LiIcon, LiIconButton, DragHandleIcon, ChevronDownIcon } = await server.ssrLoadModule('/src/li-components/index.ts')
   const render = (component, props, slots) => renderToString(createSSRApp({ render: () => h(component, props, slots) }))
   const toast = await render(LiToast, { msg: '已儲存', canUndo: true })
   assert.match(toast, /role="status"/)
@@ -240,6 +257,10 @@ test('shared feedback, icon buttons and icons render from the common entry point
   assert.match(iconButton, /<button\b(?=[^>]*disabled)(?=[^>]*aria-label="刪除")(?=[^>]*title="刪除這一列")[^>]*>/)
   assert.match(iconButton, /<svg\b/)
   assert.match(await render(ChevronDownIcon, {}), /<svg\b/)
+  const icon = await render(LiIcon, { name: 'copy', size: 24, label: '複製' })
+  assert.match(icon, /<svg\b(?=[^>]*width="24")(?=[^>]*aria-label="複製")(?=[^>]*role="img")/)
+  assert.match(icon, /<use href="[^"]*CopyIcon\.svg[^\"]*#CopyIcon"/)
+  assert.match(await render(LiIcon, { name: 'trash' }), /aria-hidden="true"/)
 })
 
 test('shared checkbox follows parent updates and rolls back a change the parent does not accept', async () => {

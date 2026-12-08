@@ -1,5 +1,5 @@
 import type { Book, BookStatus, LibraryData } from './models/library.interface'
-export type { BookStatus, Book, LibraryData, LibraryLocation } from './models/library.interface'
+export type { BookStatus, Book, LibraryData, LibraryLocation, ReadingListItem } from './models/library.interface'
 
 export const statusLabels: Record<BookStatus, string> = {
   available: '館藏中', reserved: '已預約', borrowed: '已借出', returned: '已歸還',

@@ -6,10 +6,7 @@
     <LibrarySidebar :page="page" :counts="counts" :loading="loading" :saving="saving" :fatal-error="fatalError" :cloud="!!userId" />
     <main class="library-main">
       <div class="topline">
-        <span>
-          個人閱讀管理 /
-          {{ currentPage.label }}
-        </span>
+        <li-breadcrumbs :items="['個人閱讀管理', currentPage.label]" />
         <div class="account-actions">
           <span v-if="userId">{{ email }}</span>
           <span v-else>本機模式 · 尚未啟用跨裝置同步</span>
@@ -32,15 +29,15 @@
       <p v-if="fatalError" class="message error" role="alert">{{ fatalError }}</p>
       <p v-if="error" class="message error" role="alert">{{ error }}</p>
       <p v-if="notice" class="message success" role="status">{{ notice }}</p>
-      <section v-if="userId && !loading && !fatalError && (!data.books.length && !data.locations.length || importCandidate || importWarning)" class="import-panel" aria-label="搬移舊館藏">
-        <h2>搬移舊館藏到你的帳號</h2>
+      <section v-if="userId && !loading && !fatalError && (!hasLibraryData || importCandidate || importWarning)" class="import-panel" aria-label="搬移舊館藏">
+        <h2>搬移畚箕藏到你的帳號</h2>
         <p>只有你確認後才會上傳。為避免覆寫既有館藏，目前僅能匯入空白帳號。</p>
-        <p v-if="importCandidate">待匯入：{{ importCandidate.books.length }} 本圖書、{{ importCandidate.locations.length }} 個地點。目標帳號：{{ email }}</p>
+        <p v-if="importCandidate">待匯入：{{ importCandidate.books.length }} 本圖書、{{ importCandidate.locations.length }} 個地點、{{ importCandidate.readingList?.length ?? 0 }} 筆清單書籍。目標帳號：{{ email }}</p>
         <p v-if="importWarning" role="alert">{{ importWarning }}</p>
-        <p v-if="data.books.length || data.locations.length">此帳號已有館藏，無法匯入。原始資料仍保留。</p>
+        <p v-if="hasLibraryData">此帳號已有館藏，無法匯入。原始資料仍保留。</p>
         <div class="library-actions">
-          <li-button variant="plain" v-if="importCandidate" class="primary-button" :disabled="saving || conflict || !!data.books.length || !!data.locations.length" @click="importLibrary">確認這是我的資料，搬入此帳號</li-button>
-          <label v-if="!data.books.length && !data.locations.length" class="backup-label">選擇 JSON 備份
+          <li-button variant="plain" v-if="importCandidate" class="primary-button" :disabled="saving || conflict || hasLibraryData" @click="importLibrary">確認這是我的資料，搬入此帳號</li-button>
+          <label v-if="!hasLibraryData" class="backup-label">選擇 JSON 備份
             <input type="file" accept=".json,application/json" :disabled="saving" @change="selectBackup" />
           </label>
           <li-button variant="plain" v-if="importCandidate || importWarning" class="secondary-button" :disabled="saving" @click="dismissImport">暫不搬移</li-button>
@@ -70,7 +67,12 @@
         @submit="submitPlace"
         @cancel="closeEditor"
       />
-      <RecordsPanel
+      <ReadingList v-if="page === 'book-wish' || page === 'purchased'" :key="page"
+        :kind="page === 'book-wish' ? 'wish' : 'purchased'"
+        :items="(data.readingList ?? []).filter(item => item.kind === (page === 'book-wish' ? 'wish' : 'purchased'))"
+        :saving="saving" :disabled="loading || !!fatalError || conflict"
+        :save-item="saveReadingItem" :delete-item="deleteReadingItem" />
+      <RecordsPanel v-else
         v-model:query="query"
         v-model:location-filter="locationFilter"
         v-model:due-filter="dueFilter"
@@ -97,9 +99,7 @@
         @delete-book="requestDelete('book', $event.id, $event.title)"
         @delete-location="requestDelete('location', $event.id, $event.name)"
       />
-      <footer class="page-footer">
-        閱讀之間
-        <span>・</span>
+      <footer class="text-center text-xs text-gray-400 tracking-wider pt-2">
         YOUR BOOKS, YOUR PACE.
       </footer>
     </main>
@@ -107,4 +107,3 @@
   <ShareLinkDialog v-if="shareUrl" :url="shareUrl" @close="shareUrl = ''" />
 </template>
 
-<style scoped src="./app.css"></style>

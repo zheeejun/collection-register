@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import ChevronDownIcon from '../li-icons/ChevronDownIcon.vue'
+import ChevronDownIcon from '../li-icon/ChevronDownIcon.vue'
 
 defineOptions({ inheritAttrs: false })
 

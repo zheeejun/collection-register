@@ -35,6 +35,6 @@ export function useLibraryCatalog(store: LibraryStore, navigation: LibraryNaviga
   ))
 
 
-  const counts = computed(() => ({ all: data.value.books.length, reserved: reserved.value.length, borrowed: borrowed.value.length, locations: data.value.locations.length }))
+  const counts = computed(() => ({ all: data.value.books.length, reserved: reserved.value.length, borrowed: borrowed.value.length, locations: data.value.locations.length, 'book-wish': (data.value.readingList ?? []).filter(item => item.kind === 'wish').length, purchased: (data.value.readingList ?? []).filter(item => item.kind === 'purchased').length }))
   return { reserved, borrowed, overdue, soon, filteredBooks, filteredLocations, counts }
 }

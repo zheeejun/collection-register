@@ -49,7 +49,7 @@ export function useLibraryStore(active: boolean, userId?: string) {
     // Never upload a browser's existing data without confirming account ownership.
     try {
       const local = parseLibraryData(await loadLibrary())
-      if (alive && (local.books.length || local.locations.length)) importCandidate.value = local
+      if (alive && (local.books.length || local.locations.length || local.readingList?.length)) importCandidate.value = local
     } catch {
       if (alive) importWarning.value = '無法讀取此瀏覽器的舊資料。雲端館藏仍可使用，也可選擇先前匯出的 JSON 備份。'
     }
@@ -98,7 +98,7 @@ export function useLibraryStore(active: boolean, userId?: string) {
   function dismissImport() { backupRequest++; importCandidate.value = null; importWarning.value = '' }
 
   async function importLibrary() {
-    if (!cloud || !importCandidate.value || data.value.books.length || data.value.locations.length) return
+    if (!cloud || !importCandidate.value || data.value.books.length || data.value.locations.length || data.value.readingList?.length) return
     if (await commit(structuredClone(toRaw(importCandidate.value)), '已將舊館藏搬入目前帳號，原始本機資料仍保留。')) dismissImport()
   }
 

@@ -28,4 +28,13 @@ export interface LibraryData {
   version: 1
   books: Book[]
   locations: LibraryLocation[]
+  readingList?: ReadingListItem[]
+}
+
+export interface ReadingListItem {
+  id: string
+  kind: 'wish' | 'purchased'
+  title: string
+  author: string
+  notes: string
 }

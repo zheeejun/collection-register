@@ -1,4 +1,4 @@
-import type { Book, LibraryData, LibraryLocation } from '../library'
+import type { Book, LibraryData, LibraryLocation, ReadingListItem } from '../library'
 
 const bookFields = ['id', 'title', 'author', 'sn', 'locationId', 'status', 'reservedOn', 'borrowedOn', 'dueOn', 'notes'] as const
 const placeFields = ['id', 'name', 'address', 'floor', 'shelf', 'notes'] as const
@@ -27,7 +27,10 @@ export function parseLibraryData(value: unknown): LibraryData {
     return { ...book, hasReservation, renewalCount }
   })
   const locations = rows<LibraryLocation>(source.locations, placeFields)
+  if (source.readingList !== undefined && !Array.isArray(source.readingList)) return fail()
+  const readingList = source.readingList === undefined ? undefined : rows<ReadingListItem>(source.readingList as unknown[], ['id', 'kind', 'title', 'author', 'notes'])
+  if (readingList?.some(item => !['wish', 'purchased'].includes(item.kind) || !item.title.trim())) return fail()
   if (books.some(book => !['available', 'reserved', 'borrowed', 'returned'].includes(book.status)
     || (book.locationId && !locations.some(place => place.id === book.locationId)))) return fail()
-  return { version: 1, books, locations }
+  return { version: 1, books, locations, ...(readingList === undefined ? {} : { readingList }) }
 }
