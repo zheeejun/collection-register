@@ -8,10 +8,6 @@
         {{ counts.reserved }}
         <small>本</small>
       </strong>
-      <span class="stat-foot">
-        好書，值得等待
-        <span aria-hidden="true">↗</span>
-      </span>
     </a>
     <a href="#borrowed" class="stat-card">
       <span>正在借閱</span>
@@ -19,13 +15,9 @@
         {{ counts.borrowed }}
         <small>本</small>
       </strong>
-      <span class="stat-foot">
-        享受每一頁的時光
-        <span aria-hidden="true">↗</span>
-      </span>
     </a>
     <div class="stat-card" :class="{ 'stat-warning': overdue || soon }">
-      <span>{{ overdue ? '已逾期圖書' : '三天內到期' }}</span>
+      <span class="text-red-400">{{ overdue ? '已逾期圖書' : '三天內到期' }}</span>
       <strong>
         {{ overdue || soon }}
         <small>本</small>
@@ -38,10 +30,6 @@
         {{ counts.locations }}
         <small>處</small>
       </strong>
-      <span class="stat-foot">
-        每本書，都有它的位置
-        <span aria-hidden="true">↗</span>
-      </span>
     </a>
   </div>
 </template>
