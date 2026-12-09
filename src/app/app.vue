@@ -18,7 +18,6 @@
         <div>
           <p class="eyebrow">YOUR READING SPACE</p>
           <h1>{{ currentPage.label }}</h1>
-          <p>{{ currentPage.description }}</p>
         </div>
         <div class="library-actions">
           <li-button variant="plain" class="secondary-button" :disabled="loading || saving" @click="refreshLibrary">重新讀取</li-button>
