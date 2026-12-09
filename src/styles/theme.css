@@ -6,6 +6,10 @@
     @apply scheme-light dark:scheme-dark;
   }
 
+  ::selection {
+    @apply bg-indigo-200 text-indigo-950;
+  }
+
   :focus-visible {
     @apply outline-2 outline-solid outline-offset-2;
   }

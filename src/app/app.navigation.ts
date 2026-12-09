@@ -20,19 +20,21 @@ export function useLibraryNavigation(active: boolean) {
   const currentPage = computed(() => pages.find(item => item.id === page.value)!)
   const query = ref('')
   const locationFilter = ref('')
+  const borrowerFilter = ref('')
   const dueFilter = ref('all')
 
   function onHashChange() {
     page.value = readPage()
     query.value = ''
     locationFilter.value = ''
+    borrowerFilter.value = ''
     dueFilter.value = 'all'
   }
 
   onMounted(() => { if (active) window.addEventListener('hashchange', onHashChange) })
   onBeforeUnmount(() => window.removeEventListener('hashchange', onHashChange))
 
-  return { page, currentPage, query, locationFilter, dueFilter }
+  return { page, currentPage, query, locationFilter, borrowerFilter, dueFilter }
 }
 
 export type LibraryNavigation = ReturnType<typeof useLibraryNavigation>

@@ -25,13 +25,13 @@ function fixture() {
   }
 }
 
-test('catalog reacts to page, location, search, and due filters without reordering stored books', () => {
+test('catalog combines page, location, borrower, search, and due filters without reordering stored books', () => {
   const store = fixture()
   store.data.value.books.push(
-    { ...book, id: 'late', status: 'borrowed', dueOn: '2026-11-12' },
-    { ...book, id: 'soon', status: 'borrowed', dueOn: '2026-11-15' },
+    { ...book, id: 'late', author: 'Jessie', status: 'borrowed', dueOn: '2026-11-12' },
+    { ...book, id: 'soon', author: ' Yang ', status: 'borrowed', dueOn: '2026-11-15' },
   )
-  const navigation = { page: ref('reserved'), query: ref(''), locationFilter: ref(''), dueFilter: ref('all') }
+  const navigation = { page: ref('reserved'), query: ref(''), locationFilter: ref(''), borrowerFilter: ref(''), dueFilter: ref('all') }
   const catalog = useLibraryCatalog(store, navigation)
   assert.equal(catalog.filteredBooks.value.length, 1)
   navigation.page.value = 'borrowed'
@@ -42,6 +42,10 @@ test('catalog reacts to page, location, search, and due filters without reorderi
   assert.deepEqual(catalog.filteredBooks.value.map(item => item.id), ['soon'])
   navigation.query.value = '總館'
   assert.equal(catalog.filteredBooks.value.length, 1)
+  navigation.borrowerFilter.value = 'Jessie'
+  assert.equal(catalog.filteredBooks.value.length, 0)
+  navigation.borrowerFilter.value = 'Yang'
+  assert.deepEqual(catalog.filteredBooks.value.map(item => item.id), ['soon'])
   navigation.locationFilter.value = 'other'
   assert.equal(catalog.filteredBooks.value.length, 0)
   assert.deepEqual(store.data.value.books.map(item => item.id), ['book-1', 'late', 'soon'])
@@ -149,7 +153,7 @@ test('split components render real form values and due dates from their external
   }))
   assert.match(table, /逾期 1 天/)
   assert.match(table, /3F · A12/)
-  assert.match(table, /標記歸還/)
+  assert.match(table, /已歸還/)
 })
 
 test('auth forms render login and password recovery with appropriate browser autofill', async () => {
@@ -176,13 +180,13 @@ test('borrowed forms and lists expose the reservation checkbox and disable prohi
   const { default: BookTable } = await server.ssrLoadModule('/src/components/book-table/book-table.vue')
   const render = books => renderToString(createSSRApp(BookTable, { books, locations: [location], page: 'borrowed', today: '2026-11-13' }))
   const reserved = await render([borrowed])
-  assert.match(reserved, /disabled[^>]*title="有人預約，不能續借"/)
+  assert.match(reserved, /<button\b[^>]*\sdisabled(?=[\s=>])[^>]*title="有人預約，不能續借"/)
   const renewed = await render([{ ...borrowed, hasReservation: false, renewalCount: 1 }])
-  assert.match(renewed, /disabled[^>]*title="已續借一次，不能再次續借"/)
+  assert.match(renewed, /<button\b[^>]*\sdisabled(?=[\s=>])[^>]*title="已續借一次，不能再次續借"/)
   const available = await render([{ ...borrowed, hasReservation: false }])
   const renewalButton = available.match(/<button\b[^>]*title="從原到期日延長 28 天"[^>]*>/)?.[0]
   assert.ok(renewalButton)
-  assert.doesNotMatch(renewalButton, /\bdisabled\b/)
+  assert.doesNotMatch(renewalButton, /\sdisabled(?=[\s=>])/)
 })
 
 test('borrowing dates skip Monday and a manual due date can be submitted', async () => {

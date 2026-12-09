@@ -52,10 +52,10 @@
       </li-button>
     </div>
     <div
-      class="flex gap-3 px-6 pb-5 [@media(max-width:520px)]:flex-wrap [@media(max-width:520px)]:gap-2 [@media(max-width:520px)]:px-4 [@media(max-width:520px)]:pb-4"
+      class="flex flex-wrap gap-3 px-6 pb-5 [@media(max-width:520px)]:gap-2 [@media(max-width:520px)]:px-4 [@media(max-width:520px)]:pb-4"
     >
       <label
-        class="relative flex max-w-[430px] flex-1 items-center [@media(max-width:520px)]:max-w-none [@media(max-width:520px)]:basis-full"
+        class="relative flex max-w-[430px] flex-[1_1_160px] items-center [@media(max-width:520px)]:max-w-none [@media(max-width:520px)]:basis-full"
       >
         <span
           class="pointer-events-none absolute start-3 text-base text-slate-400"
@@ -76,7 +76,7 @@
       </label>
       <div
         v-if="page !== 'locations'"
-        class="max-w-[230px] min-w-0 [@media(max-width:520px)]:max-w-none [@media(max-width:520px)]:flex-1"
+        class="max-w-[230px] min-w-0 [@media(max-width:520px)]:max-w-none [@media(max-width:520px)]:flex-[1_1_120px]"
       >
         <LiSelect
           v-model="locationFilter"
@@ -93,10 +93,21 @@
           </option>
         </LiSelect>
       </div>
+      <div
+        v-if="page !== 'locations'"
+        class="max-w-[230px] min-w-0 [@media(max-width:520px)]:max-w-none [@media(max-width:520px)]:flex-[1_1_120px]"
+      >
+        <LiSelect v-model="borrowerFilter" class="pe-8" aria-label="篩選借閱人">
+          <option value="">所有借閱人</option>
+          <option v-for="name in borrowers" :key="name" :value="name">
+            {{ name }}
+          </option>
+        </LiSelect>
+      </div>
       <select
         v-if="page === 'borrowed'"
         v-model="dueFilter"
-        class="min-h-10 max-w-[230px] min-w-0 rounded-md border border-slate-200 bg-white px-[11px] py-[9px] text-[12px] text-slate-800 [@media(max-width:520px)]:max-w-none [@media(max-width:520px)]:flex-1"
+        class="min-h-10 max-w-[230px] min-w-0 rounded-md border border-slate-200 bg-white px-[11px] py-[9px] text-[12px] text-slate-800 [@media(max-width:520px)]:max-w-none [@media(max-width:520px)]:flex-[1_1_120px]"
         aria-label="篩選到期狀態"
       >
         <option value="all">所有到期狀態</option>
@@ -174,7 +185,7 @@
             class="my-2.5 text-[16px] font-medium [@media(max-width:520px)]:text-[15px]"
           >
             {{
-              query || locationFilter || dueFilter !== "all"
+              hasBookFilters
                 ? "沒有符合條件的圖書"
                 : page === "reserved"
                   ? "下一本想讀的書，從這裡開始"
@@ -185,14 +196,14 @@
           </h3>
           <p class="mb-[23px] text-[12px] text-slate-500">
             {{
-              query || locationFilter || dueFilter !== "all"
+              hasBookFilters
                 ? "調整搜尋或篩選條件，再試一次。"
                 : "新增圖書，記錄館藏地點與閱讀狀態。"
             }}
           </p>
           <li-button
             variant="primary"
-            v-if="!query && !locationFilter && dueFilter === 'all'"
+            v-if="!hasBookFilters"
             @click="emit('add-book')"
           >
             ＋

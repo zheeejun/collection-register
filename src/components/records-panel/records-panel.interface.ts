@@ -11,6 +11,7 @@ export interface RecordsPanelProps {
   today: string
   query: string
   locationFilter: string
+  borrowerFilter: string
   dueFilter: string
   loading?: boolean
   saving?: boolean

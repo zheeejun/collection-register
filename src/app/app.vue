@@ -7,7 +7,10 @@
     :error="sharedError"
   />
 
-  <div v-else class="flex min-h-[calc(100vh-64px)] bg-indigo-50 max-[800px]:flex-col">
+  <div
+    v-else
+    class="flex min-h-dvh bg-indigo-50 max-[800px]:flex-col"
+  >
     <LibrarySidebar
       :page="page"
       :counts="counts"
@@ -19,9 +22,13 @@
     <main
       class="ml-63 w-full max-w-[1650px] min-w-0 px-10 pt-4 pb-2 min-[1600px]:px-[65px] max-[1100px]:ml-55 max-[1100px]:px-6 max-[800px]:ml-0 max-[800px]:p-5 max-[520px]:px-3.5 max-[520px]:py-4.5 [&_button:disabled]:cursor-not-allowed [&_button:disabled]:opacity-50"
     >
-      <div class="flex justify-between gap-4 border-b border-gray-200 pb-2 text-xs text-gray-400 max-[800px]:pb-4.5 max-[800px]:text-xs">
+      <div
+        class="flex justify-between gap-4 border-b border-gray-200 pb-2 text-xs text-gray-400 max-[800px]:pb-4.5 max-[800px]:text-xs"
+      >
         <li-breadcrumbs :items="['個人閱讀管理', currentPage.label]" />
-        <div class="flex flex-wrap items-center justify-end gap-2 wrap-anywhere">
+        <div
+          class="flex flex-wrap items-center justify-end gap-2 wrap-anywhere"
+        >
           <span v-if="userId">{{ email }}</span>
           <span v-else>本機模式 · 尚未啟用跨裝置同步</span>
           <li-button
@@ -43,7 +50,9 @@
       >
         <!-- Title -->
         <div class="space-y-1 flex-col">
-          <div class="text-gray-400 tracking-widest text-[10px]">YOUR READING SPACE</div>
+          <div class="text-gray-400 tracking-widest text-[10px]">
+            YOUR READING SPACE
+          </div>
           <h2 class="text-gray-800 tracking-widest">{{ currentPage.label }}</h2>
         </div>
         <!-- Buttons -->
@@ -73,17 +82,21 @@
       />
       <p
         v-if="fatalError"
-        class="text-xs rounded-lg bg-red-100 p-2"
+        class="text-xs rounded-t-lg bg-red-200 p-2 text-gray-800"
         role="alert"
       >
         {{ fatalError }}
       </p>
-      <p v-if="error" class="text-xs rounded-lg bg-red-100 p-2" role="alert">
+      <p
+        v-if="error"
+        class="text-xs rounded-t-lg bg-red-200 p-2 text-gray-800"
+        role="alert"
+      >
         {{ error }}
       </p>
       <p
         v-if="notice"
-        class="text-xs rounded-lg bg-green-100 p-2"
+        class="text-xs rounded-t-lg bg-indigo-200/40 p-2 text-gray-800"
         role="status"
       >
         {{ notice }}
@@ -141,7 +154,11 @@
         </div>
       </section>
 
-      <div v-if="pendingDelete" class="mb-5 flex flex-wrap items-center gap-3 rounded-lg border border-rose-200 bg-rose-50 p-4" role="alert">
+      <div
+        v-if="pendingDelete"
+        class="mb-5 flex flex-wrap items-center gap-3 rounded-lg border border-rose-200 bg-rose-50 p-4"
+        role="alert"
+      >
         <p class="flex-1">
           確定刪除「
           {{ pendingDelete.label || "未命名圖書" }}
@@ -197,6 +214,7 @@
         v-else
         v-model:query="query"
         v-model:location-filter="locationFilter"
+        v-model:borrower-filter="borrowerFilter"
         v-model:due-filter="dueFilter"
         :page="page"
         :filtered-books="filteredBooks"

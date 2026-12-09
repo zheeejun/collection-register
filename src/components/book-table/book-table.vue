@@ -2,13 +2,21 @@
 
 <template>
   <div class="overflow-x-auto">
-    <table class="w-full min-w-[740px] border-collapse text-left text-[#222640]">
+    <table
+      class="w-full min-w-[740px] border-collapse text-left text-indigo-900"
+    >
       <thead>
         <tr>
           <th scope="col">圖書資訊</th>
           <th scope="col">實際館藏地點</th>
           <th scope="col">
-            {{ page === 'reserved' ? '預約日期' : page === 'borrowed' ? '借書日 → 到期日' : '閱讀狀態' }}
+            {{
+              page === "reserved"
+                ? "預約日期"
+                : page === "borrowed"
+                  ? "借書日 → 到期日"
+                  : "閱讀狀態"
+            }}
           </th>
           <th scope="col">操作</th>
         </tr>
@@ -17,65 +25,117 @@
         <tr v-for="book in books" :key="book.id">
           <td>
             <div class="flex items-center gap-3.5">
-              <span class="book-spine" :class="book.status" aria-hidden="true">冊</span>
+              <span class="book-spine" :class="book.status" aria-hidden="true"
+                >B</span
+              >
               <div class="min-w-0">
-                <strong class="text-[14px] font-semibold wrap-anywhere">{{ book.title || '未命名圖書' }}</strong>
+                <strong class="text-sm font-semibold wrap-anywhere">{{
+                  book.title || "未命名圖書"
+                }}</strong>
                 <p class="table-muted">
-                  {{ book.author || '未填寫作者' }}
+                  {{ book.author || "未填寫作者" }}
                   <span v-if="book.sn">
                     ·
                     {{ book.sn }}
                   </span>
                 </p>
-                <p v-if="book.notes" class="table-muted max-w-[420px] wrap-anywhere whitespace-pre-wrap">{{ book.notes }}</p>
+                <p
+                  v-if="book.notes"
+                  class="table-muted max-w-[420px] wrap-anywhere whitespace-pre-wrap"
+                >
+                  {{ book.notes }}
+                </p>
               </div>
             </div>
           </td>
           <td>
-            <span class="wrap-anywhere">{{ locationName(book.locationId) }}</span>
+            <span class="wrap-anywhere">{{
+              locationName(book.locationId)
+            }}</span>
             <p class="table-muted">{{ locationDetail(book.locationId) }}</p>
           </td>
           <td>
             <template v-if="page === 'borrowed'">
-              <p class="mb-[7px] text-[10px] text-[#85879b] tabular-nums">
+              <p class="mb-2 text-xs text-gray-500">
                 {{ book.borrowedOn }}
                 →
-                <br>
-                <strong class="text-[12px] font-medium text-[#222640]">{{ book.dueOn }}</strong>
+                <br />
+                <strong class="text-xs font-medium text-indigo-900">{{
+                  book.dueOn
+                }}</strong>
               </p>
               <span
                 class="status-pill"
-                :class="{ overdue: daysUntil(book.dueOn, today) < 0, soon: daysUntil(book.dueOn, today) >= 0 && daysUntil(book.dueOn, today) <= 3 }"
+                :class="{
+                  overdue: daysUntil(book.dueOn, today) < 0,
+                  soon:
+                    daysUntil(book.dueOn, today) >= 0 &&
+                    daysUntil(book.dueOn, today) <= 3,
+                }"
               >
                 {{ dueLabel(book.dueOn, today) }}
               </span>
             </template>
             <template v-else-if="page === 'reserved'">
-              <span class="mb-[5px] inline-block text-[11px] tabular-nums">{{ book.reservedOn || '未設定' }}</span>
-              <br>
+              <span class="mb-[5px] inline-block text-[11px] tabular-nums">{{
+                book.reservedOn || "未設定"
+              }}</span>
+              <br />
               <span class="status-pill reserved">已預約</span>
             </template>
-            <span v-else class="status-pill" :class="book.status">{{ statusLabels[book.status] }}</span>
+            <span v-else class="status-pill" :class="book.status">{{
+              statusLabels[book.status]
+            }}</span>
           </td>
           <td>
-            <div class="flex flex-wrap gap-x-[13px] gap-y-1.5">
-              <li-button variant="plain"
+            <div class="flex flex-wrap gap-x-3 gap-y-1.5">
+              <li-button
                 v-if="book.status !== 'borrowed'"
-                class="table-action"
+                variant="primary"
+                size="sm"
                 :disabled="saving"
                 @click="emit('borrow', book)"
               >
-                登記借出
+                借出
               </li-button>
               <template v-else>
-                <LiCheckbox class="gap-1.5! whitespace-nowrap" :model-value="!!book.hasReservation" :disabled="saving" :aria-label="`${book.title} 有人預約，不能續借`" label="有人預約" @change="changeReservation(book, $event)" />
-                <li-button variant="plain" class="table-action" :disabled="saving || !!renewalBlockReason(book)" :title="renewalBlockReason(book) || '從原到期日延長 28 天'" @click="emit('renew', book)">續借 28 天</li-button>
-                <span class="table-muted">{{ renewalBlockReason(book) || '可續借一次' }}</span>
-                <li-button variant="plain" class="table-action" :disabled="saving" @click="emit('return', book)">標記歸還</li-button>
+                <LiCheckbox
+                  class="relative gap-1.5! whitespace-nowrap [&>input]:shrink-0 [&>input]:appearance-none [&>input]:rounded-sm [&>input]:border [&>input]:border-gray-400 [&>input]:bg-white [&>input:checked]:border-indigo-700 [&>input:checked]:bg-indigo-700 forced-colors:[&>input]:appearance-auto"
+                  :model-value="!!book.hasReservation"
+                  :disabled="saving"
+                  :aria-label="`${book.title} 有人預約`"
+                  @change="changeReservation(book, $event)"
+                >
+                  <span
+                    aria-hidden="true"
+                    class="pointer-events-none invisible absolute start-0 top-1/2 w-4 -translate-y-1/2 text-center text-xs leading-none font-bold text-white [input:checked+&]:visible forced-colors:hidden"
+                    >✓</span
+                  >
+                  有人預約
+                </LiCheckbox>
+                <li-button
+                  size="sm"
+                  :disabled="saving || !!renewalBlockReason(book)"
+                  :title="renewalBlockReason(book) || '從原到期日延長 28 天'"
+                  @click="emit('renew', book)"
+                  >續借</li-button
+                >
+                <li-button
+                  size="sm"
+                  :disabled="saving"
+                  @click="emit('return', book)"
+                  >已歸還</li-button
+                >
               </template>
-              <li-button variant="plain" class="table-action" :disabled="saving" @click="emit('edit', book)">編輯</li-button>
-              <li-button variant="plain"
-                class="table-action delete-action"
+              <li-button
+                size="sm"
+                :disabled="saving"
+                @click="emit('edit', book)"
+                >編輯</li-button
+              >
+              <li-button
+                variant="quiet"
+                size="sm"
                 :disabled="saving"
                 :aria-label="`刪除 ${book.title}`"
                 @click="emit('delete', book)"
@@ -101,7 +161,8 @@ td {
   @apply border-b border-[#eff0f5] px-5 py-[21px] align-middle text-[12px];
 }
 
-th:first-child, td:first-child {
+th:first-child,
+td:first-child {
   @apply w-[36%] pl-6;
 }
 
@@ -146,15 +207,4 @@ th:first-child, td:first-child {
   @apply bg-[#fff2d8] text-[#986e27];
 }
 
-.table-action {
-  @apply border-0 bg-transparent px-0 py-1 text-[11px]! whitespace-nowrap text-[#5145a3] cursor-pointer disabled:cursor-not-allowed disabled:opacity-50;
-}
-
-.table-action:hover {
-  @apply underline;
-}
-
-.table-action.delete-action {
-  @apply text-[#a86c78];
-}
 </style>

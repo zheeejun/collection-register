@@ -1,4 +1,4 @@
-import { LiButton, LiInput, LiSelect } from '../../li-components'
+import { LiButton, LiIcon, LiInput, LiSelect } from '../../li-components'
 import { computed, defineComponent } from 'vue'
 import type { PropType } from 'vue'
 import BookTable from '../book-table/book-table.vue'
@@ -10,7 +10,7 @@ import '../../styles/main.css'
 
 export default defineComponent({
   name: 'RecordsPanel',
-  components: { LiButton, LiInput, LiSelect, BookTable, LocationList },
+  components: { LiButton, LiIcon, LiInput, LiSelect, BookTable, LocationList },
   props: {
     page: { type: String as PropType<RecordsPanelProps['page']>, required: true },
     filteredBooks: { type: Array as PropType<Book[]>, required: true },
@@ -21,6 +21,7 @@ export default defineComponent({
     today: { type: String, required: true },
     query: { type: String, required: true },
     locationFilter: { type: String, required: true },
+    borrowerFilter: { type: String, required: true },
     dueFilter: { type: String, required: true },
     loading: Boolean,
     saving: Boolean,
@@ -30,6 +31,7 @@ export default defineComponent({
   emits: {
     'update:query': (value: string) => typeof value === 'string',
     'update:locationFilter': (value: string) => typeof value === 'string',
+    'update:borrowerFilter': (value: string) => typeof value === 'string',
     'update:dueFilter': (value: string) => typeof value === 'string',
     'add-book': () => true, 'add-location': () => true, share: () => true,
     borrow: (book: Book) => !!book, return: (book: Book) => !!book,
@@ -42,7 +44,15 @@ export default defineComponent({
     const currentPage = computed(() => pages.find(item => item.id === props.page)!)
     const query = computed({ get: () => props.query, set: value => emit('update:query', value) })
     const locationFilter = computed({ get: () => props.locationFilter, set: value => emit('update:locationFilter', value) })
+    const borrowerFilter = computed({ get: () => props.borrowerFilter, set: value => emit('update:borrowerFilter', value) })
     const dueFilter = computed({ get: () => props.dueFilter, set: value => emit('update:dueFilter', value) })
-    return { emit, currentPage, query, locationFilter, dueFilter }
+    const borrowers = computed(() => [...new Set([
+      props.borrowerFilter,
+      ...props.allBooks.map(book => book.author.trim()),
+    ])].filter(Boolean).sort((a, b) => a.localeCompare(b)))
+    const hasBookFilters = computed(() => Boolean(
+      props.query || props.locationFilter || props.borrowerFilter || props.dueFilter !== 'all',
+    ))
+    return { emit, currentPage, query, locationFilter, borrowerFilter, dueFilter, borrowers, hasBookFilters }
   },
 })

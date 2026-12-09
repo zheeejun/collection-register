@@ -5,7 +5,7 @@ import type { LibraryNavigation } from '../app/app.navigation'
 
 export function useLibraryCatalog(store: LibraryStore, navigation: LibraryNavigation) {
   const { data, today } = store
-  const { page, query, locationFilter, dueFilter } = navigation
+  const { page, query, locationFilter, borrowerFilter, dueFilter } = navigation
   const borrowed = computed(() => data.value.books.filter(book => book.status === 'borrowed'))
   const reserved = computed(() => data.value.books.filter(book => book.status === 'reserved'))
   const overdue = computed(() => borrowed.value.filter(book => daysUntil(book.dueOn, today.value) < 0))
@@ -21,6 +21,7 @@ export function useLibraryCatalog(store: LibraryStore, navigation: LibraryNaviga
       if (page.value === 'reserved' && book.status !== 'reserved') return false
       if (page.value === 'borrowed' && book.status !== 'borrowed') return false
       if (locationFilter.value && book.locationId !== locationFilter.value) return false
+      if (borrowerFilter.value && book.author.trim() !== borrowerFilter.value) return false
       if (page.value === 'borrowed' && dueFilter.value !== 'all') {
         const days = daysUntil(book.dueOn, today.value)
         if (dueFilter.value === 'overdue' && days >= 0) return false
