@@ -232,7 +232,7 @@ test('breadcrumbs render the current page and hide separators from assistive tec
   const { LiBreadcrumbs } = await server.ssrLoadModule('/src/li-components/index.ts')
   const html = await renderToString(createSSRApp(LiBreadcrumbs, { items: ['個人閱讀管理', '已借閱'] }))
   assert.match(html, /<nav aria-label="麵包屑導覽">/)
-  assert.match(html, /<span aria-hidden="true">\/</)
+  assert.match(html, /<span\b[^>]*\saria-hidden="true"[^>]*>\s*\/\s*<\/span>/)
   assert.match(html, /<span aria-current="page">已借閱<\/span>/)
 })
 
