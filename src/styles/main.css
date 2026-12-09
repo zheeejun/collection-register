@@ -1,3 +1,5 @@
+@reference "./theme.css";
+
 .library-app {
   min-height: 100vh;
   background: #f6f7fb;
@@ -218,4 +220,8 @@
     margin-top: 24px;
     padding: 8px 10px;
   }
+}
+
+.page-section {
+  @apply overflow-hidden rounded-lg border border-gray-200 bg-white text-gray-800 shadow-sm dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200;
 }

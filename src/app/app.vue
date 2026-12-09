@@ -30,7 +30,7 @@
       <p v-if="error" class="message error" role="alert">{{ error }}</p>
       <p v-if="notice" class="message success" role="status">{{ notice }}</p>
       <section v-if="userId && !loading && !fatalError && (!hasLibraryData || importCandidate || importWarning)" class="import-panel" aria-label="搬移舊館藏">
-        <h2>搬移畚箕藏到你的帳號</h2>
+        <h2>搬移檔案藏到你的帳號</h2>
         <p>只有你確認後才會上傳。為避免覆寫既有館藏，目前僅能匯入空白帳號。</p>
         <p v-if="importCandidate">待匯入：{{ importCandidate.books.length }} 本圖書、{{ importCandidate.locations.length }} 個地點、{{ importCandidate.readingList?.length ?? 0 }} 筆清單書籍。目標帳號：{{ email }}</p>
         <p v-if="importWarning" role="alert">{{ importWarning }}</p>

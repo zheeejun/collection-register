@@ -20,7 +20,7 @@ const sizeClasses = {
           variant !== 'plain',
         'bg-gray-200 text-gray-900 hover:border-gray-500 hover:bg-white':
           !variant,
-        'bg-indigo-500 text-indigo-50 hover:brightness-110':
+        'bg-indigo-600 text-indigo-50 hover:brightness-110':
           variant === 'primary',
         'bg-transparent text-gray-500 hover:bg-gray-50 hover:text-red-600':
           variant === 'quiet' && !armed,

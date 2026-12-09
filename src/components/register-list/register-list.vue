@@ -24,18 +24,18 @@ const rows = defineModel<Row[]>({ required: true })
 
 <template>
   <div class="[--cols:32px_44px_minmax(0,1.15fr)_minmax(0,1fr)_minmax(140px,190px)_84px] space-y-4">
-    <p class="text-xs text-[#4338ca] dark:text-[#a5b4fc]">拖曳左側握把可調整順序，握把上按 ↑ ↓ 鍵也可以移動。資料會自動存在這個瀏覽器。</p>
-    <div class="grid grid-cols-(--cols) items-center gap-2.5 px-[13px] pb-1.5 text-xs tracking-[0.08em] text-[#4338ca] dark:text-[#a5b4fc] max-[720px]:hidden" aria-hidden="true">
+    <p class="text-xs text-indigo-700 dark:text-indigo-300">拖曳左側握把可調整順序，握把上按 ↑ ↓ 鍵也可以移動。資料會自動存在這個瀏覽器。</p>
+    <div class="grid grid-cols-(--cols) items-center gap-2.5 px-[13px] pb-1.5 text-xs tracking-[0.08em] text-indigo-700 dark:text-indigo-300 max-[720px]:hidden" aria-hidden="true">
       <span /><span>#</span><span>書名</span><span>館藏地點</span><span>序號</span><span />
     </div>
 
     <draggable v-model="rows" tag="ol" class="m-0 grid list-none gap-2 p-0" item-key="id" handle=".handle" :animation="150" ghost-class="ghost" chosen-class="chosen">
       <template #item="{ element: row, index }">
-        <li class="row grid grid-cols-(--cols) items-center gap-2.5 rounded-lg border border-[#c7d2fe] bg-[#eef2ff] dark:border-[#3730a3] dark:bg-[#1e1b4b] px-3 py-2.5 max-[720px]:grid-cols-[auto_1fr_auto] max-[720px]:gap-y-2 max-[720px]:[grid-template-areas:'h_i_a'_'t_t_t'_'l_l_l'_'s_s_s']" :class="{ flash: row.id === flashId }">
+        <li class="row grid grid-cols-(--cols) items-center gap-2.5 rounded-lg border border-indigo-200 bg-indigo-50 dark:border-indigo-800 dark:bg-indigo-950 px-3 py-2.5 max-[720px]:grid-cols-[auto_1fr_auto] max-[720px]:gap-y-2 max-[720px]:[grid-template-areas:'h_i_a'_'t_t_t'_'l_l_l'_'s_s_s']" :class="{ flash: row.id === flashId }">
           <li-button variant="plain"
             :id="`handle-${row.id}`"
             type="button"
-            class="handle grid h-11 w-8 cursor-grab touch-none place-items-center rounded-md border-0 bg-transparent p-0 text-[#4338ca] dark:text-[#a5b4fc] select-none [-webkit-touch-callout:none] hover:bg-[#e0e7ff] hover:text-[#1e1b4b] dark:hover:bg-[#312e81] dark:hover:text-[#eef2ff] max-[720px]:h-10 max-[720px]:[grid-area:h]"
+            class="handle grid h-11 w-8 cursor-grab touch-none place-items-center rounded-md border-0 bg-transparent p-0 text-indigo-700 dark:text-indigo-300 select-none [-webkit-touch-callout:none] hover:bg-indigo-100 hover:text-indigo-950 dark:hover:bg-indigo-900 dark:hover:text-indigo-50 max-[720px]:h-10 max-[720px]:[grid-area:h]"
             :aria-label="`拖曳排序：第 ${index + 1} 列`"
             title="拖曳排序（也可按 ↑ ↓ 鍵）"
             @keydown.up.prevent="emit('move', index, -1)"
@@ -44,10 +44,10 @@ const rows = defineModel<Row[]>({ required: true })
             <DragHandleIcon />
           </li-button>
 
-          <div class="font-mono text-[13px] leading-[1.2] text-[#4338ca] dark:text-[#a5b4fc] tabular-nums max-[720px]:[grid-area:i]">{{ String(index + 1).padStart(2, '0') }}</div>
+          <div class="font-mono text-[13px] leading-[1.2] text-indigo-700 dark:text-indigo-300 tabular-nums max-[720px]:[grid-area:i]">{{ String(index + 1).padStart(2, '0') }}</div>
 
           <div class="block min-w-0 max-[720px]:[grid-area:t]">
-            <label class="mb-1 hidden text-xs tracking-[0.04em] text-[#4338ca] dark:text-[#a5b4fc] max-[720px]:block" :for="`title-${row.id}`">書名</label>
+            <label class="mb-1 hidden text-xs tracking-[0.04em] text-indigo-700 dark:text-indigo-300 max-[720px]:block" :for="`title-${row.id}`">書名</label>
             <LiInput
               :id="`title-${row.id}`"
               v-model="row.title"
@@ -60,7 +60,7 @@ const rows = defineModel<Row[]>({ required: true })
           </div>
 
           <div class="block min-w-0 max-[720px]:[grid-area:l]">
-            <label class="mb-1 hidden text-xs text-[#4338ca] dark:text-[#a5b4fc] max-[720px]:block" :for="`loc-${row.id}`">館藏地點</label>
+            <label class="mb-1 hidden text-xs text-indigo-700 dark:text-indigo-300 max-[720px]:block" :for="`loc-${row.id}`">館藏地點</label>
             <LocationInput
               v-model="row.loc"
               :input-id="`loc-${row.id}`"
@@ -74,7 +74,7 @@ const rows = defineModel<Row[]>({ required: true })
           </div>
 
           <div class="block min-w-0 max-[720px]:[grid-area:s]">
-            <label class="mb-1 hidden text-xs text-[#4338ca] dark:text-[#a5b4fc] max-[720px]:block" :for="`sn-${row.id}`">序號</label>
+            <label class="mb-1 hidden text-xs text-indigo-700 dark:text-indigo-300 max-[720px]:block" :for="`sn-${row.id}`">序號</label>
             <LiInput
               :id="`sn-${row.id}`"
               class="border-indigo-200! bg-indigo-50! font-medium! tracking-[0.04em] focus:border-indigo-700! dark:border-indigo-800! dark:bg-indigo-950! dark:focus:border-indigo-400!"
@@ -113,19 +113,22 @@ const rows = defineModel<Row[]>({ required: true })
 }
 @keyframes flash {
   from {
-    background: light-dark(#eef2ff, #1e1b4b);
-    border-color: light-dark(#4338ca, #818cf8);
+    background: light-dark(var(--color-indigo-50), var(--color-indigo-950));
+    border-color: light-dark(var(--color-indigo-700), var(--color-indigo-400));
   }
 }
 /* SortableJS adds these classes during dragging. */
 .ghost {
   opacity: 0.45;
-  border-color: light-dark(#4338ca, #818cf8);
-  background: light-dark(#eef2ff, #1e1b4b);
+  border-color: light-dark(var(--color-indigo-700), var(--color-indigo-400));
+  background: light-dark(var(--color-indigo-50), var(--color-indigo-950));
 }
 .chosen {
-  border-color: light-dark(#4338ca, #818cf8);
-  box-shadow: 0 12px 30px -10px light-dark(#16211f59, #000b);
+  border-color: light-dark(var(--color-indigo-700), var(--color-indigo-400));
+  box-shadow: 0 12px 30px -10px light-dark(
+    color-mix(in oklab, var(--color-slate-900) 35%, transparent),
+    color-mix(in oklab, var(--color-black) 73%, transparent)
+  );
 }
 @media (prefers-reduced-motion: reduce) {
   .row.flash {

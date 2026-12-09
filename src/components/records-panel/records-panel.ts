@@ -1,4 +1,4 @@
-import { LiButton } from '../../li-components'
+import { LiButton, LiInput, LiSelect } from '../../li-components'
 import { computed, defineComponent } from 'vue'
 import type { PropType } from 'vue'
 import BookTable from '../book-table/book-table.vue'
@@ -6,10 +6,11 @@ import LocationList from '../location-list/location-list.vue'
 import { pages } from '../../app/app.navigation'
 import type { Book, LibraryLocation } from '../../library'
 import type { RecordsPanelProps } from './records-panel.interface'
+import '../../styles/main.css'
 
 export default defineComponent({
   name: 'RecordsPanel',
-  components: { LiButton, BookTable, LocationList },
+  components: { LiButton, LiInput, LiSelect, BookTable, LocationList },
   props: {
     page: { type: String as PropType<RecordsPanelProps['page']>, required: true },
     filteredBooks: { type: Array as PropType<Book[]>, required: true },
