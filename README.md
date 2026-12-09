@@ -4,6 +4,8 @@
 
 網站部署網址：[閱讀之間](https://zheeejun.github.io/collection-register/)。
 
+開發時可從[元件導覽](#元件導覽)查找畫面、元件及對應的應用邏輯。
+
 ## 主要功能
 
 - 全部圖書：書名、作者、索書號、館藏地點與閱讀狀態。
@@ -104,63 +106,77 @@ npm run dev
 
 參考：[Vue 與 Supabase](https://supabase.com/docs/guides/getting-started/tutorials/with-vue-3)、[RLS 權限](https://supabase.com/docs/guides/database/postgres/row-level-security)、[Email 寄信設定](https://supabase.com/docs/guides/auth/auth-smtp)。
 
-## 程式結構
+## 元件導覽
 
-`src/App.vue` 負責登入門檻、分享入口與帳號切換時重建主應用，頁面組裝放在 `src/app/app.vue`。多數功能元件依資料夾拆分畫面、邏輯、樣式與介面，部分較小或既有元件保留單檔結構：
+從 [`src/main.ts`](src/main.ts) 啟動後，`App` 依分享網址、雲端設定與登入狀態，決定進入帳號畫面或館藏主畫面。館藏主畫面透過網址 hash 切換全部圖書、借閱、預約、館藏地點、願望清單及已購書籍。
 
-```text
-src/
-  app/
-    app.vue                 # 主畫面組裝
-    app.ts                  # 組合各功能與元件
-    app.css                 # 主畫面與共用視覺規則
-    app.interface.ts        # 頁面介面
-    app.navigation.ts       # 分頁與篩選狀態
-  components/
-    index.ts                # 功能元件 exports
-    auth-panel/             # 登入、註冊與密碼重設
-    book-form/
-    location-form/
-    book-table/
-    location-list/
-    library-sidebar/
-    library-stats/
-    records-panel/
-    shared-collection/      # 唯讀分享畫面
-    share-link-dialog/      # 分享連結對話框
-  li-components/
-    index.ts                # LiButton、LiForm、LiInput 等共用元件 exports
-    li-form/                # 共用編輯表單外框、送出／取消與儲存狀態
-    li-form-field/          # 欄位標籤與必填標記
-    li-input/               # 文字、日期、Email、密碼輸入
-    li-select/              # 單選下拉選單，選項由 slot 提供
-    li-textarea/            # 多行文字
-    li-checkbox/            # 布林值勾選與原生 input 屬性傳遞
-    li-button/              # 共用按鈕
-    li-icon-button/         # 圖示按鈕
-    li-icons/               # Vue 圖示
-    li-toast/               # 提示訊息
-  composables/
-    useAuth.ts              # 帳號驗證與登入狀態
-    useLibraryStore.ts      # 資料讀取與儲存狀態
-    useLibraryCatalog.ts    # 清單篩選與統計
-    useLibraryEditor.ts     # 新增、編輯、借還書與刪除
-    useLibrarySharing.ts    # 分享與匯出
-  models/
-    library.interface.ts    # 圖書與館藏地點資料型別
-  services/
-    library-db.ts           # IndexedDB 存取
-    library-backup.ts       # JSON 備份格式驗證
-    cloud-library.ts        # 雲端館藏讀寫與版本衝突處理
-    supabase.ts             # Supabase 用戶端與設定檢查
-  library.ts                # 日期、借閱規則與舊資料遷移
-  share.ts                  # 分享資料驗證、壓縮與解碼
-  collection-register-standalone/  # 舊版獨立登記工具
-```
+### 入口與館藏功能
 
-各元件透過 `<script lang="ts" src="./元件.ts">` 和 `<style scoped src="./元件.css">` 載入同資料夾檔案。表單使用本機草稿，送出後由應用層驗證並儲存，不直接修改館藏紀錄。原有的分享及舊版登記元件沿用原本結構。共用 `Li*` 元件位於 `src/li-components/`，透過 `src/li-components/index.ts` 匯出；`LiButton` 的樣式使用 template 中的 Tailwind classes。
+| 元件 | 負責的畫面與行為 | 使用位置 |
+| --- | --- | --- |
+| [App](src/App.vue) | 處理應用程式入口、登入狀態、密碼復原、分享連結入口與帳號切換。 | `main.ts` |
+| [LibraryApp](src/app/app.vue) | 組裝館藏主畫面，串接導覽、搜尋篩選、編輯、分享、匯出備份及搬入舊資料。 | App |
+| [AuthPanel](src/components/auth-panel/auth-panel.vue) | 提供登入、註冊、寄送密碼重設信與設定新密碼的表單。 | App |
+| [LibrarySidebar](src/components/library-sidebar/library-sidebar.vue) | 顯示分頁連結、各頁筆數、目前頁面及本機／雲端資料狀態。 | LibraryApp |
+| [LibraryStats](src/components/library-stats/library-stats.vue) | 顯示預約、借閱、逾期或即將到期，以及館藏地點的統計卡。 | LibraryApp |
+| [RecordsPanel](src/components/records-panel/records-panel.vue) | 提供搜尋、館藏地點與到期狀態篩選，顯示讀取及空清單狀態，並依頁面呈現圖書表格或地點卡片。 | LibraryApp 的全部圖書、借閱、預約與館藏地點頁 |
+| [BookTable](src/components/book-table/book-table.vue) | 顯示圖書、館藏地點與借閱狀態，提供編輯、刪除、借出、歸還、續借及「有人預約」操作。 | RecordsPanel 的圖書頁 |
+| [LocationList](src/components/location-list/location-list.vue) | 以卡片顯示地點名稱、地址、樓層、書架、備註與圖書數量，提供編輯和刪除操作。 | RecordsPanel 的館藏地點頁 |
+| [BookForm](src/components/book-form/book-form.vue) | 提供新增及編輯圖書的草稿表單，依狀態顯示預約日、借書日、到期日和預約勾選。 | LibraryApp 的圖書編輯區 |
+| [LocationForm](src/components/location-form/location-form.vue) | 提供新增及編輯館藏地點的草稿表單，包含名稱、地址、樓層、書架與備註。 | LibraryApp 的地點編輯區 |
+| [ReadingList](src/components/reading-list/reading-list.vue) | 共用於願望清單與已購書籍，依清單類型顯示條目，提供新增、編輯與刪除。 | LibraryApp 的 `#book-wish`、`#purchased` |
+| [ShareLinkDialog](src/components/share-link-dialog/share-link-dialog.vue) | 顯示已產生的分享網址，提供複製、開啟及手動複製提示。 | LibraryApp 產生分享網址後 |
+| [SharedCollection](src/components/shared-collection/shared-collection.vue) | 顯示分享快照的書名、館藏地點與序號，處理讀取中及連結錯誤的畫面。 | LibraryApp 的 `#share=` 入口 |
 
-共用表單控制項可從 `src/li-components/index.ts` 匯入，例如 `import { LiCheckbox, LiForm, LiInput } from '../../li-components'`。`LiInput`、`LiSelect`、`LiTextarea` 使用字串 `v-model`；`LiCheckbox` 使用布林值 `v-model`，並將 `disabled`、`required`、`name`、`id`、`aria-*` 等屬性傳給原生 input，`class` 與 `style` 則套用在外層 label。圖書與地點表單共用 `LiForm` 與 `LiFormField`，借閱規則與資料儲存仍由原有 composables 處理。
+### 共用介面元件
+
+由 [`src/li-components/index.ts`](src/li-components/index.ts) 統一匯出。
+
+| 元件 | 用途 |
+| --- | --- |
+| [LiButton](src/li-components/li-button/li-button.vue) | 共用按鈕，提供外觀變體、尺寸與待確認狀態。 |
+| [LiIconButton](src/li-components/li-icon-button/li-icon-button.vue) | 圖示型按鈕，提供一般及危險操作樣式，例如複製與刪除。 |
+| [LiForm](src/li-components/li-form/li-form.vue) | 表單外框，統一標題、欄位佈局、送出、取消與儲存中狀態。 |
+| [LiFormField](src/li-components/li-form-field/li-form-field.vue) | 共用欄位標籤、必填標記及欄位間距，透過 slot 放入控制項。 |
+| [LiInput](src/li-components/li-input/li-input.vue) | 單行輸入，支援文字、日期、搜尋、Email 與密碼等原生輸入類型。 |
+| [LiSelect](src/li-components/li-select/li-select.vue) | 單選下拉選單，透過 slot 接收 `option` 或 `optgroup`，並顯示下拉箭頭。 |
+| [LiTextarea](src/li-components/li-textarea/li-textarea.vue) | 多行文字輸入，用於備註等欄位。 |
+| [LiCheckbox](src/li-components/li-checkbox/li-checkbox.vue) | 布林值勾選控制，支援標籤及原生 input 屬性。 |
+| [LiBreadcrumbs](src/li-components/li-breadcrumbs/li-breadcrumbs.vue) | 顯示目前畫面的麵包屑路徑。 |
+| [LiTag](src/li-components/li-tag/li-tag.vue) | 小型標籤，例如側欄各頁面的筆數。 |
+| [LiToast](src/li-components/li-toast/li-toast.vue) | 顯示短訊息，可依設定提供復原操作。 |
+| [LiIcon](src/li-components/li-icon/li-icon.vue) | 依圖示名稱呈現 SVG，支援尺寸及無障礙標籤。 |
+| [ChevronDownIcon](src/li-components/li-icon/ChevronDownIcon.vue) | 封裝向下箭頭圖示，供下拉選單使用。 |
+| [DragHandleIcon](src/li-components/li-icon/DragHandleIcon.vue) | 封裝拖曳握把圖示，供可排序的登記列使用。 |
+
+`LiInput`、`LiSelect`、`LiTextarea` 使用字串 `v-model`，`LiCheckbox` 使用布林值 `v-model`。勾選元件會將 `disabled`、`required`、`name`、`id`、`aria-*` 等屬性傳給原生 input，`class` 與 `style` 套用在外層 label。
+
+### 舊版 Vue 登記元件
+
+這組元件保留在 `src/components/`。現行館藏頁面由 RecordsPanel 組裝。
+
+| 元件 | 用途 |
+| --- | --- |
+| [RegisterList](src/components/register-list/register-list.vue) | 逐列編輯書名、地點和序號，支援拖曳或鍵盤排序，並向上層發出複製與刪除事件。 |
+| [LocationInput](src/components/location-input/location-input.vue) | RegisterList 的地點欄位，支援自由輸入、篩選選項、鍵盤選取及新增／移除選項事件。 |
+| [RegisterToolbar](src/components/register-toolbar/register-toolbar.vue) | 提供新增列、複製全部、分享、複製時序號遞增及兩段式清空操作。 |
+| [EmptyState](src/components/empty-state/empty-state.vue) | 登記清單為空時顯示提示，並提供新增第一列的入口。 |
+
+### 應用邏輯與資料層
+
+部分元件將畫面、邏輯、型別和樣式拆為同名的 `.vue`、`.ts`、`.interface.ts` 與 `.css` 檔案。表單元件維護本機草稿，送出後由應用層驗證及儲存。要修改功能時，可依下表找到負責的檔案。
+
+| 要修改的行為 | 檔案 |
+| --- | --- |
+| 分頁、網址 hash 與切頁時重設篩選 | [`app.navigation.ts`](src/app/app.navigation.ts) |
+| 搜尋、篩選與館藏統計 | [`useLibraryCatalog.ts`](src/composables/useLibraryCatalog.ts) |
+| 圖書與地點編輯、借還書、續借及刪除 | [`useLibraryEditor.ts`](src/composables/useLibraryEditor.ts) |
+| 資料讀寫狀態、匯入與版本衝突處理 | [`useLibraryStore.ts`](src/composables/useLibraryStore.ts) |
+| 帳號驗證與登入狀態 | [`useAuth.ts`](src/composables/useAuth.ts)、[`supabase.ts`](src/services/supabase.ts) |
+| 本機與雲端館藏存取 | [`library-db.ts`](src/services/library-db.ts)、[`cloud-library.ts`](src/services/cloud-library.ts) |
+| 分享連結與 JSON 備份 | [`useLibrarySharing.ts`](src/composables/useLibrarySharing.ts)、[`share.ts`](src/share.ts)、[`library-backup.ts`](src/services/library-backup.ts) |
+| 館藏型別、日期規則與舊資料遷移 | [`library.interface.ts`](src/models/library.interface.ts)、[`library.ts`](src/library.ts) |
+| Tailwind 主題與全域樣式 | [`theme.css`](src/styles/theme.css)、[`main.css`](src/styles/main.css) |
 
 ## 測試與驗收
 
