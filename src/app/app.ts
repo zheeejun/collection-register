@@ -14,6 +14,7 @@ import { useLibraryStore } from '../composables/useLibraryStore'
 import { useLibraryCatalog } from '../composables/useLibraryCatalog'
 import { useLibraryEditor } from '../composables/useLibraryEditor'
 import { useLibrarySharing } from '../composables/useLibrarySharing'
+import '../styles/main.css'
 
 export default defineComponent({
   name: 'LibraryApp',

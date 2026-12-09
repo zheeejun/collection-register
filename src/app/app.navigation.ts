@@ -2,7 +2,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import type { Page, PageDefinition } from './app.interface'
 
 export const pages: PageDefinition[] = [
-  { id: 'all', label: '全部圖書',  },
+  { id: 'all', label: '全部圖書', },
   { id: 'borrowed', label: '已借書清單' },
   { id: 'reserved', label: '已預約清單' },
   { id: 'locations', label: '實際館藏地點' },

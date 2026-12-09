@@ -119,6 +119,7 @@ npm run dev
 | [AuthPanel](src/components/auth-panel/auth-panel.vue) | 提供登入、註冊、寄送密碼重設信與設定新密碼的表單。 | App |
 | [LibrarySidebar](src/components/library-sidebar/library-sidebar.vue) | 顯示分頁連結、各頁筆數、目前頁面及本機／雲端資料狀態。 | LibraryApp |
 | [LibraryStats](src/components/library-stats/library-stats.vue) | 顯示預約、借閱、逾期或即將到期，以及館藏地點的統計卡。 | LibraryApp |
+| [LibraryStatsCard](src/components/library-stats/library-stats-card.vue) | 顯示單項統計的標題、數字與單位，可附上連結、提醒文字及警示樣式。 | LibraryStats |
 | [RecordsPanel](src/components/records-panel/records-panel.vue) | 提供搜尋、館藏地點與到期狀態篩選，顯示讀取及空清單狀態，並依頁面呈現圖書表格或地點卡片。 | LibraryApp 的全部圖書、借閱、預約與館藏地點頁 |
 | [BookTable](src/components/book-table/book-table.vue) | 顯示圖書、館藏地點與借閱狀態，提供編輯、刪除、借出、歸還、續借及「有人預約」操作。 | RecordsPanel 的圖書頁 |
 | [LocationList](src/components/location-list/location-list.vue) | 以卡片顯示地點名稱、地址、樓層、書架、備註與圖書數量，提供編輯和刪除操作。 | RecordsPanel 的館藏地點頁 |
