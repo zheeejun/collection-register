@@ -64,6 +64,17 @@ test('reading lists survive backup parsing and reject invalid entries', () => {
   }
 })
 
+test('book reviews survive backup parsing and invalid reviews are rejected', () => {
+  const data = collection()
+  data.books[0].rating = 5
+  data.books[0].review = '值得一讀'
+  assert.deepEqual(parseLibraryData(JSON.parse(JSON.stringify(data))), data)
+  for (const rating of [0, 6, 2.5, '5', null]) {
+    assert.throws(() => parseLibraryData({ ...data, books: [{ ...data.books[0], rating }] }), /資料格式不正確/)
+  }
+  assert.throws(() => parseLibraryData({ ...data, books: [{ ...data.books[0], review: 'x'.repeat(2001) }] }), /資料格式不正確/)
+})
+
 test('real PostgreSQL enforces account isolation, server-owned revisions and stale-write protection', async t => {
   const db = new PGlite()
   t.after(() => db.close())

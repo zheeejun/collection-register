@@ -22,6 +22,8 @@ export interface Book {
   hasReservation: boolean
   renewalCount: 0 | 1
   notes: string
+  rating?: 1 | 2 | 3 | 4 | 5
+  review?: string
 }
 
 export interface LibraryData {

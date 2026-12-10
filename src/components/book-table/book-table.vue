@@ -43,6 +43,8 @@
                 >
                   {{ book.notes }}
                 </p>
+                <p v-if="book.rating" class="mt-1 text-xs text-amber-700" :aria-label="`${book.rating} 顆星，滿分 5 顆星`">{{ '★'.repeat(book.rating) }}{{ '☆'.repeat(5 - book.rating) }}</p>
+                <p v-if="book.review" class="mt-1 max-w-[420px] whitespace-pre-wrap wrap-anywhere text-xs text-gray-500">{{ book.review }}</p>
               </div>
             </div>
           </td>
@@ -103,7 +105,14 @@
           <td>
             <div class="flex flex-wrap gap-x-3 gap-y-1.5">
               <li-button
-                v-if="book.status !== 'borrowed'"
+                v-if="book.status === 'returned'"
+                variant="primary"
+                size="sm"
+                :disabled="saving"
+                @click="emit('review', book); scrollToTop()"
+              >評價</li-button>
+              <li-button
+                v-else-if="book.status !== 'borrowed'"
                 variant="primary"
                 size="sm"
                 :disabled="saving"
@@ -151,7 +160,7 @@
               <li-button
                 size="sm"
                 :disabled="saving"
-                @click="emit('edit', book)"
+                @click="emit('edit', book); scrollToTop()"
                 >編輯</li-button
               >
               <li-button

@@ -195,6 +195,13 @@
         @submit="submitPlace"
         @cancel="closeEditor"
       />
+      <BookReview
+        v-if="editor === 'review'"
+        :form="reviewForm"
+        :saving="saving"
+        @submit="submitReview"
+        @cancel="closeEditor"
+      />
       <ReadingList
         v-if="page === 'book-wish' || page === 'purchased'"
         :key="page"
@@ -234,6 +241,7 @@
         @borrow="prepareBorrow"
         @return="returnBook"
         @renew="renewBook"
+        @review="editReview"
         @reservation="setReservation"
         @share="shareBooks"
         @delete-book="requestDelete('book', $event.id, $event.title)"

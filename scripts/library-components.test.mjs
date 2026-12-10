@@ -63,6 +63,37 @@ test('Jessie borrower filter includes legacy aliases without changing saved reco
   assert.equal(store.data.value.books[0].author, 'Jessie')
 })
 
+test('read page and count include returned books only', () => {
+  const store = fixture()
+  store.data.value.books.push({ ...book, id: 'returned', status: 'returned' })
+  const navigation = { page: ref('read'), query: ref(''), locationFilter: ref(''), borrowerFilter: ref(''), dueFilter: ref('all') }
+  const catalog = useLibraryCatalog(store, navigation)
+  assert.deepEqual(catalog.filteredBooks.value.map(item => item.id), ['returned'])
+  assert.equal(catalog.counts.value.read, 1)
+  store.data.value.books[0].status = 'returned'
+  assert.equal(catalog.counts.value.read, 2)
+})
+
+test('returned book reviews persist and a failed save keeps the draft', async () => {
+  const store = fixture()
+  store.data.value.books[0].status = 'returned'
+  let allowSave = false
+  store.commit = async next => { if (!allowSave) return false; store.data.value = next; return true }
+  const editor = useLibraryEditor(store, ref('read'))
+  editor.editReview(store.data.value.books[0])
+  editor.reviewForm.rating = 4
+  editor.reviewForm.review = ' 很好看 '
+  await editor.submitReview()
+  assert.equal(editor.editor.value, 'review')
+  assert.equal(editor.reviewForm.review, ' 很好看 ')
+  assert.equal(store.data.value.books[0].rating, undefined)
+  allowSave = true
+  await editor.submitReview()
+  assert.equal(editor.editor.value, null)
+  assert.equal(store.data.value.books[0].rating, 4)
+  assert.equal(store.data.value.books[0].review, '很好看')
+})
+
 test('editor validates dates, protects referenced locations, and supports borrowing and returning', async () => {
   const store = fixture()
   const editor = useLibraryEditor(store, ref('reserved'))

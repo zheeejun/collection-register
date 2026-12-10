@@ -16,6 +16,8 @@
                 ? "我的預約清單"
                 : page === "borrowed"
                   ? "我的借閱清單"
+                  : page === "read"
+                    ? "已閱讀清單"
                   : "我的圖書清單"
           }}
           <span class="rounded-sm bg-indigo-50 px-2 text-xs text-indigo-700">{{
@@ -172,6 +174,7 @@
           @borrow="emit('borrow', $event)"
           @return="emit('return', $event)"
           @renew="emit('renew', $event)"
+          @review="emit('review', $event)"
           @reservation="emit('reservation', $event)"
           @edit="emit('edit-book', $event)"
           @delete="emit('delete-book', $event)"
@@ -191,6 +194,8 @@
                   ? "下一本想讀的書，從這裡開始"
                   : page === "borrowed"
                     ? "目前沒有借閱中的圖書"
+                    : page === "read"
+                      ? "目前沒有已歸還的圖書"
                     : "把第一本書，放進閱讀清單"
             }}
           </h3>

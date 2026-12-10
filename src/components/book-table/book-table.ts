@@ -22,6 +22,7 @@ export default defineComponent({
     renew: (book: Book) => !!book,
     reservation: (value: { id: string; hasReservation: boolean }) => !!value.id,
     edit: (book: Book) => !!book,
+    review: (book: Book) => !!book,
     delete: (book: Book) => !!book,
   },
   setup(props, { emit }) {
@@ -36,6 +37,9 @@ export default defineComponent({
       // Keep the checkbox at its saved value until the database confirms the change.
       input.checked = !!book.hasReservation
     }
-    return { emit, locationName, locationDetail, daysUntil, dueLabel, normalizeBorrower, renewalBlockReason, statusLabels, changeReservation }
+    function scrollToTop() {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+    }
+    return { emit, locationName, locationDetail, daysUntil, dueLabel, normalizeBorrower, renewalBlockReason, statusLabels, changeReservation, scrollToTop }
   },
 })

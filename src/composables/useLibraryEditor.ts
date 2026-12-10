@@ -8,12 +8,13 @@ import { addLoanDays, initialLoanDueDate, normalizeBorrower, renewalBlockReason 
 export function useLibraryEditor(store: LibraryStore, page: Ref<Page>) {
   const { data, today, error, commit, snapshot } = store
   const locationCount = (id: string) => data.value.books.filter(book => book.locationId === id).length
-  const editor = ref<'book' | 'location' | null>(null)
+  const editor = ref<'book' | 'location' | 'review' | null>(null)
+  const reviewForm = reactive<{ id: string; title: string; rating: number; review: string }>({ id: '', title: '', rating: 0, review: '' })
   const bookForm = reactive<Book>(emptyBook())
   const placeForm = reactive<LibraryLocation>(emptyPlace())
   const pendingDelete = ref<{ kind: 'book' | 'location'; id: string; label: string } | null>(null)
   function emptyBook(): Book {
-    return { id: '', title: '', author: '', sn: '', locationId: '', status: 'available', reservedOn: '', borrowedOn: '', dueOn: '', hasReservation: false, renewalCount: 0, notes: '' }
+    return { id: '', title: '', author: '', sn: '', locationId: '', status: 'available', reservedOn: '', borrowedOn: '', dueOn: '', hasReservation: false, renewalCount: 0, notes: '', rating: undefined, review: undefined }
   }
   function emptyPlace(): LibraryLocation { return { id: '', name: '', address: '', floor: '', shelf: '', notes: '' } }
   function closeEditor() {
@@ -37,6 +38,23 @@ export function useLibraryEditor(store: LibraryStore, page: Ref<Page>) {
     closeEditor()
     Object.assign(placeForm, place ?? emptyPlace())
     editor.value = 'location'
+  }
+  function editReview(book: Book) {
+    closeEditor()
+    Object.assign(reviewForm, { id: book.id, title: book.title, rating: book.rating ?? 0, review: book.review ?? '' })
+    editor.value = 'review'
+  }
+  async function submitReview() {
+    if (!Number.isInteger(reviewForm.rating) || reviewForm.rating < 1 || reviewForm.rating > 5 || reviewForm.review.length > 2000) {
+      error.value = '請選擇 1 至 5 顆星，心得不可超過 2000 字。'
+      return
+    }
+    const next = snapshot()
+    const book = next.books.find(item => item.id === reviewForm.id)
+    if (!book || book.status !== 'returned') { error.value = '找不到已歸還的圖書，請重新讀取。'; return }
+    book.rating = reviewForm.rating as 1 | 2 | 3 | 4 | 5
+    book.review = reviewForm.review.trim()
+    if (await commit(next, '評價已儲存')) closeEditor()
   }
 
   function prepareBorrow(book: Book) {
@@ -138,5 +156,5 @@ export function useLibraryEditor(store: LibraryStore, page: Ref<Page>) {
     if (await commit(next, '資料已刪除')) pendingDelete.value = null
   }
 
-  return { editor, bookForm, placeForm, pendingDelete, closeEditor, editBook, editPlace, prepareBorrow, submitBook, submitPlace, returnBook, setReservation, renewBook, requestDelete, confirmDelete }
+  return { editor, bookForm, placeForm, reviewForm, pendingDelete, closeEditor, editBook, editPlace, editReview, submitReview, prepareBorrow, submitBook, submitPlace, returnBook, setReservation, renewBook, requestDelete, confirmDelete }
 }

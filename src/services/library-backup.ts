@@ -23,8 +23,11 @@ export function parseLibraryData(value: unknown): LibraryData {
     const original = source.books as Record<string, unknown>[]
     const hasReservation = original[index]!.hasReservation === undefined ? false : original[index]!.hasReservation
     const renewalCount = original[index]!.renewalCount === undefined ? 0 : original[index]!.renewalCount
+    const { rating, review } = original[index]!
     if (typeof hasReservation !== 'boolean' || (renewalCount !== 0 && renewalCount !== 1)) return fail()
-    return { ...book, hasReservation, renewalCount }
+    if (rating !== undefined && (typeof rating !== 'number' || !Number.isInteger(rating) || rating < 1 || rating > 5)) return fail()
+    if (review !== undefined && (typeof review !== 'string' || review.length > 2000)) return fail()
+    return { ...book, hasReservation, renewalCount, ...(rating === undefined ? {} : { rating: rating as 1 | 2 | 3 | 4 | 5 }), ...(review === undefined ? {} : { review: review as string }) }
   })
   const locations = rows<LibraryLocation>(source.locations, placeFields)
   if (source.readingList !== undefined && !Array.isArray(source.readingList)) return fail()

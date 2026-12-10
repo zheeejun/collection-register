@@ -5,9 +5,10 @@ export const pages: PageDefinition[] = [
   { id: 'all', label: '全部圖書', },
   { id: 'borrowed', label: '已借書清單' },
   { id: 'reserved', label: '已預約清單' },
-  { id: 'locations', label: '實際館藏地點' },
+  { id: 'read', label: '已閱讀清單' },
   { id: 'book-wish', label: '書籍願望清單' },
   { id: 'purchased', label: '已購書籍' },
+  { id: 'locations', label: '館藏地點' },
 ]
 
 function readPage(): Page {

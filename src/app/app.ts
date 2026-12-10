@@ -3,6 +3,7 @@ import { computed, defineComponent, watch } from 'vue'
 import LibrarySidebar from '../components/library-sidebar/library-sidebar.vue'
 import LibraryStats from '../components/library-stats/library-stats.vue'
 import BookForm from '../components/book-form/book-form.vue'
+import BookReview from '../components/book-review/book-review.vue'
 import LocationForm from '../components/location-form/location-form.vue'
 import RecordsPanel from '../components/records-panel/records-panel.vue'
 import ReadingList from '../components/reading-list/reading-list.vue'
@@ -20,7 +21,7 @@ export default defineComponent({
   name: 'LibraryApp',
   props: { userId: String, email: String },
   emits: ['sign-out'],
-  components: { LiBreadcrumbs, LiButton, LibrarySidebar, LibraryStats, BookForm, LocationForm, RecordsPanel, ReadingList, SharedCollection, ShareLinkDialog },
+  components: { LiBreadcrumbs, LiButton, LibrarySidebar, LibraryStats, BookForm, BookReview, LocationForm, RecordsPanel, ReadingList, SharedCollection, ShareLinkDialog },
   setup(props, { emit }) {
     const isSharedView = window.location.hash.startsWith('#share=')
     const navigation = useLibraryNavigation(!isSharedView)
