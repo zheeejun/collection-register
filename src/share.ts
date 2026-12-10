@@ -21,7 +21,7 @@ function validate(value: unknown): SharedCollection {
       || row[0].length > 300 || row[1].length > 200 || row[2].length > 100) {
       throw new Error('分享連結的館藏欄位不正確')
     }
-    return { id: `shared-${index}`, title: row[0], loc: row[1], sn: row[2] }
+    return { id: `shared-${index}`, title: row[0], time: row[1], status: row[2], dueDate: row[3] }
   })
   return { rows, createdAt: data.createdAt }
 }
@@ -63,9 +63,9 @@ function isPublicUrl(url: URL) {
 export async function createShareUrl(rows: Row[], baseUrl: string) {
   const url = new URL(baseUrl)
   if (!isPublicUrl(url)) throw new Error('網站尚未部署，暫時無法產生公開網址')
-  const selected = rows.filter(row => row.title || row.loc || row.sn)
+  const selected = rows.filter(row => row.title || row.time || row.status || row.dueDate)
   if (!selected.length) throw new Error('請先輸入館藏資料再分享')
-  const data = { version: 1, createdAt: new Date().toISOString(), rows: selected.map(row => [row.title, row.loc, row.sn]) }
+  const data = { version: 1, createdAt: new Date().toISOString(), rows: selected.map(row => [row.title, row.time, row.status, row.dueDate]) }
   validate(data)
   const content = new TextEncoder().encode(JSON.stringify(data))
   if (content.length > MAX_CONTENT_BYTES) throw new Error('分享資料過大，請減少館藏筆數後再試')

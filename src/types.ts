@@ -1,7 +1,12 @@
 export interface Row {
-  id: string
-  title: string // 書名
-  loc: string // 館藏地點
-  sn: string // 序號
+  id: string;
+  title: string; // 書名
+  time: string; // 時間
+  status: string; // 狀態
+  dueDate: string; // 到期日
 }
-export type Field = 'title' | 'loc' | 'sn'
+export type Field =
+  | "title"
+  | "time"
+  | "status"
+  | "dueDate"
