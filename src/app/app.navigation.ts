@@ -15,10 +15,15 @@ function readPage(): Page {
   return pages.some(item => item.id === value) ? value as Page : 'all'
 }
 
+function readSearch(): string {
+  const [hashPage, queryString] = window.location.hash.slice(1).split('?')
+  return hashPage === 'all' ? new URLSearchParams(queryString).get('search') ?? '' : ''
+}
+
 export function useLibraryNavigation(active: boolean) {
   const page = ref<Page>(readPage())
   const currentPage = computed(() => pages.find(item => item.id === page.value)!)
-  const query = ref('')
+  const query = ref(readSearch())
   const locationFilter = ref('')
   const borrowerFilter = ref('')
   function readDueFilter() {
@@ -30,7 +35,7 @@ export function useLibraryNavigation(active: boolean) {
 
   function onHashChange() {
     page.value = readPage()
-    query.value = ''
+    query.value = readSearch()
     locationFilter.value = ''
     borrowerFilter.value = ''
     dueFilter.value = readDueFilter()

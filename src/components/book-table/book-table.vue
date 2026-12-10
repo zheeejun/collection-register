@@ -131,8 +131,16 @@
                   :disabled="saving || !!renewalBlockReason(book)"
                   :title="renewalBlockReason(book) || '從原到期日延長 28 天'"
                   @click="emit('renew', book)"
-                  >續借</li-button
+                  >已續借</li-button
                 >
+                <a
+                  v-if="daysUntil(book.dueOn, today) >= 0 && daysUntil(book.dueOn, today) <= 3"
+                  href="https://webpac.klccab.gov.tw/webpac/search.cfm"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-transparent bg-gray-200 p-1.5 text-xs font-medium text-gray-900 hover:border-gray-500 hover:bg-white"
+                >線上續借</a>
+
                 <li-button
                   size="sm"
                   :disabled="saving"

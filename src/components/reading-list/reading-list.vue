@@ -22,6 +22,9 @@ async function save() {
 async function remove(item: ReadingListItem) {
   if (window.confirm(`確定刪除「${item.title}」？`) && await props.deleteItem(item) && draft.value?.id === item.id) draft.value = null
 }
+function findInLibrary(item: ReadingListItem) {
+  window.location.hash = `all?${new URLSearchParams({ search: item.title })}`
+}
 </script>
 
 <template>
@@ -40,12 +43,13 @@ async function remove(item: ReadingListItem) {
     <ul v-else class="mt-4 divide-y divide-slate-200">
       <li v-for="item in items" :key="item.id" class="flex flex-wrap items-start justify-between gap-3 py-4">
         <div class="min-w-0">
-          <h5 class="font-medium text-indigo-600">{{ item.title }}</h5>
+          <h5 class="font-medium text-gray-800">{{ item.title }}</h5>
           <p v-if="item.author" class="mt-1 text-sm text-slate-500">{{ item.author }}</p>
           <p v-if="item.notes" class="mt-1 whitespace-pre-wrap text-sm text-slate-500">{{ item.notes }}</p>
         </div>
         <div class="flex gap-2">
           <LiButton :disabled="disabled || saving" @click="edit(item)" size="sm">編輯</LiButton>
+          <LiButton :disabled="disabled || saving" @click="findInLibrary(item)" size="sm">有館藏</LiButton>
           <LiButton :disabled="disabled || saving" @click="remove(item)" size="sm">刪除</LiButton>
         </div>
       </li>
