@@ -1,6 +1,6 @@
 import { onBeforeUnmount, onMounted, ref, toRaw } from 'vue'
 import { loadLibrary, saveLibrary } from '../services/library-db'
-import { localDate } from '../library'
+import { localDate, normalizeBorrower } from '../library'
 import type { LibraryData } from '../library'
 import { supabase } from '../services/supabase'
 import { createCloudLibrary, LibraryConflictError } from '../services/cloud-library'
@@ -32,6 +32,16 @@ export function useLibraryStore(active: boolean, userId?: string) {
     try {
       const next = cloud ? await cloud.load() : await loadLibrary()
       if (!alive) return
+      const books = next.books.map(book => normalizeBorrower(book.author) === 'Jessie'
+        ? { ...book, author: 'Jessie' }
+        : book)
+      if (books.some((book, index) => book.author !== next.books[index].author)) {
+        const migrated = { ...next, books }
+        if (cloud) await cloud.save(migrated)
+        else await saveLibrary(migrated)
+        if (!alive) return
+        next.books = books
+      }
       data.value = next
       conflict.value = false
     } catch (cause) {

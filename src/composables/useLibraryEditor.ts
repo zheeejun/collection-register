@@ -3,7 +3,7 @@ import type { Ref } from 'vue'
 import type { Book, LibraryLocation } from '../library'
 import type { Page } from '../app/app.interface'
 import type { LibraryStore } from './useLibraryStore'
-import { addLoanDays, initialLoanDueDate, renewalBlockReason } from '../library'
+import { addLoanDays, initialLoanDueDate, normalizeBorrower, renewalBlockReason } from '../library'
 
 export function useLibraryEditor(store: LibraryStore, page: Ref<Page>) {
   const { data, today, error, commit, snapshot } = store
@@ -30,6 +30,7 @@ export function useLibraryEditor(store: LibraryStore, page: Ref<Page>) {
       borrowedOn: page.value === 'borrowed' ? today.value : '',
       dueOn: page.value === 'borrowed' ? initialLoanDueDate(today.value) : '',
     })
+    bookForm.author = normalizeBorrower(bookForm.author)
     editor.value = 'book'
   }
   function editPlace(place?: LibraryLocation) {

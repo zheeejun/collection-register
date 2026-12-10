@@ -57,3 +57,8 @@ export function migrateLegacy(raw: string | null): LibraryData {
   }
   return result
 }
+export function normalizeBorrower(name: string): string {
+  const trimmed = name.trim()
+  return ['jc', 'js', 'jessie'].includes(trimmed.toLowerCase()) ? 'Jessie' : trimmed
+}
+

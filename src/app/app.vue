@@ -110,7 +110,7 @@
           !fatalError &&
           (!hasLibraryData || importCandidate || importWarning)
         "
-        class="border border-indigo-200 bg-white p-6 mb-6 rounded-xl"
+        class="border border-indigo-200 bg-white p-6 mb-6 rounded-xl text-gray-800"
         aria-label="將本機館藏匯入此帳號"
       >
         <p>將本機館藏匯入此帳號。</p>

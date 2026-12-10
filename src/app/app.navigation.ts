@@ -11,7 +11,7 @@ export const pages: PageDefinition[] = [
 ]
 
 function readPage(): Page {
-  const value = window.location.hash.slice(1)
+  const value = window.location.hash.slice(1).split('?')[0]
   return pages.some(item => item.id === value) ? value as Page : 'all'
 }
 
@@ -21,14 +21,19 @@ export function useLibraryNavigation(active: boolean) {
   const query = ref('')
   const locationFilter = ref('')
   const borrowerFilter = ref('')
-  const dueFilter = ref('all')
+  function readDueFilter() {
+    const [hashPage, queryString] = window.location.hash.slice(1).split('?')
+    const value = new URLSearchParams(queryString).get('due')
+    return hashPage === 'borrowed' && (value === 'overdue' || value === 'soon') ? value : 'all'
+  }
+  const dueFilter = ref(readDueFilter())
 
   function onHashChange() {
     page.value = readPage()
     query.value = ''
     locationFilter.value = ''
     borrowerFilter.value = ''
-    dueFilter.value = 'all'
+    dueFilter.value = readDueFilter()
   }
 
   onMounted(() => { if (active) window.addEventListener('hashchange', onHashChange) })

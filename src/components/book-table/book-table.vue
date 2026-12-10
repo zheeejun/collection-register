@@ -3,7 +3,7 @@
 <template>
   <div class="overflow-x-auto">
     <table
-      class="w-full min-w-[740px] border-collapse text-left text-indigo-900"
+      class="w-full min-w-[740px] border-collapse text-left text-indigo-900 [&_th]:border-y [&_th]:border-[#e5e7f0] [&_th]:bg-[#fafafd] [&_th]:px-5 [&_th]:py-[13px] [&_th]:text-[11px] [&_th]:font-medium [&_th]:text-[#6d7288] [&_td]:border-b [&_td]:border-[#eff0f5] [&_td]:px-5 [&_td]:py-[21px] [&_td]:align-middle [&_td]:text-[12px] [&_th:first-child]:w-[36%] [&_th:first-child]:pl-6 [&_td:first-child]:w-[36%] [&_td:first-child]:pl-6"
     >
       <thead>
         <tr>
@@ -25,15 +25,15 @@
         <tr v-for="book in books" :key="book.id">
           <td>
             <div class="flex items-center gap-3.5">
-              <span class="book-spine" :class="book.status" aria-hidden="true"
+              <span class="grid h-[49px] w-[37px] shrink-0 place-items-center rounded-[3px_6px_6px_3px] border-l-4 font-[family-name:serif] text-[20px]" :class="book.status === 'borrowed' ? 'border-[#a7c0b5] bg-[#e6eeea] text-[#7f9e90]' : book.status === 'reserved' ? 'border-[#d2bb9b] bg-[#f4eadd] text-[#b19979]' : 'border-[#c4bdd9] bg-[#e9e7f1] text-[#9488b4]'" aria-hidden="true"
                 >B</span
               >
               <div class="min-w-0">
                 <strong class="text-sm font-semibold wrap-anywhere">{{
                   book.title || "未命名圖書"
                 }}</strong>
-                <p class="table-muted">
-                  {{ book.author || "未填寫作者" }}
+                <p class="mt-[5px] text-[10px] text-[#6d7288]">
+                  {{ normalizeBorrower(book.author) || "未填寫作者" }}
                   <span v-if="book.sn">
                     ·
                     {{ book.sn }}
@@ -41,7 +41,7 @@
                 </p>
                 <p
                   v-if="book.notes"
-                  class="table-muted max-w-[420px] wrap-anywhere whitespace-pre-wrap"
+                  class="mt-[5px] max-w-[420px] text-[10px] text-[#6d7288] wrap-anywhere whitespace-pre-wrap"
                 >
                   {{ book.notes }}
                 </p>
@@ -52,7 +52,7 @@
             <span class="wrap-anywhere">{{
               locationName(book.locationId)
             }}</span>
-            <p class="table-muted">{{ locationDetail(book.locationId) }}</p>
+            <p class="mt-[5px] text-[10px] text-[#6d7288]">{{ locationDetail(book.locationId) }}</p>
           </td>
           <td>
             <template v-if="page === 'borrowed'">
@@ -65,25 +65,20 @@
                 }}</strong>
               </p>
               <span
-                class="status-pill"
-                :class="{
-                  overdue: daysUntil(book.dueOn, today) < 0,
-                  soon:
-                    daysUntil(book.dueOn, today) >= 0 &&
-                    daysUntil(book.dueOn, today) <= 3,
-                }"
+                class="inline-block rounded-sm px-[9px] py-[3px] text-[10px] whitespace-nowrap"
+                :class="daysUntil(book.dueOn, today) < 0 ? 'bg-[#fcecef] text-[#af4252]' : daysUntil(book.dueOn, today) >= 0 && daysUntil(book.dueOn, today) <= 3 ? 'bg-[#fff2d8] text-[#986e27]' : 'bg-[#edf2ef] text-[#4e7a64]'"
               >
                 {{ dueLabel(book.dueOn, today) }}
               </span>
             </template>
             <template v-else-if="page === 'reserved'">
-              <span class="mb-[5px] inline-block text-[11px] tabular-nums">{{
+              <span class="mb-1 inline-block text-xs tabular-nums">{{
                 book.reservedOn || "未設定"
               }}</span>
               <br />
-              <span class="status-pill reserved">已預約</span>
+              <span class="inline-block rounded-sm bg-[#faf1de] px-[9px] py-[3px] text-[10px] whitespace-nowrap text-[#947237]">已預約</span>
             </template>
-            <span v-else class="status-pill" :class="book.status">{{
+            <span v-else class="inline-block rounded-sm px-[9px] py-[3px] text-[10px] whitespace-nowrap" :class="book.status === 'reserved' ? 'bg-[#faf1de] text-[#947237]' : book.status === 'borrowed' ? 'bg-[#eeebf6] text-[#665397]' : book.status === 'returned' ? 'bg-[#f0f1f4] text-[#6b7280]' : 'bg-[#edf2ef] text-[#4e7a64]'">{{
               statusLabels[book.status]
             }}</span>
           </td>
@@ -150,61 +145,3 @@
   </div>
 </template>
 
-<style scoped>
-@reference "../../styles/theme.css";
-
-th {
-  @apply border-y border-[#e5e7f0] bg-[#fafafd] px-5 py-[13px] text-[11px] font-medium text-[#6d7288];
-}
-
-td {
-  @apply border-b border-[#eff0f5] px-5 py-[21px] align-middle text-[12px];
-}
-
-th:first-child,
-td:first-child {
-  @apply w-[36%] pl-6;
-}
-
-.table-muted {
-  @apply mt-[5px] text-[10px] text-[#6d7288];
-}
-
-.book-spine {
-  @apply grid h-[49px] w-[37px] shrink-0 place-items-center rounded-[3px_6px_6px_3px];
-  @apply border-l-4 border-[#c4bdd9] bg-[#e9e7f1] font-[family-name:serif] text-[20px] text-[#9488b4];
-}
-
-.book-spine.borrowed {
-  @apply border-[#a7c0b5] bg-[#e6eeea] text-[#7f9e90];
-}
-
-.book-spine.reserved {
-  @apply border-[#d2bb9b] bg-[#f4eadd] text-[#b19979];
-}
-
-.status-pill {
-  @apply inline-block rounded-sm bg-[#edf2ef] px-[9px] py-[3px] text-[10px] whitespace-nowrap text-[#4e7a64];
-}
-
-.status-pill.reserved {
-  @apply bg-[#faf1de] text-[#947237];
-}
-
-.status-pill.borrowed {
-  @apply bg-[#eeebf6] text-[#665397];
-}
-
-.status-pill.returned {
-  @apply bg-[#f0f1f4] text-[#6b7280];
-}
-
-.status-pill.overdue {
-  @apply bg-[#fcecef] text-[#af4252];
-}
-
-.status-pill.soon {
-  @apply bg-[#fff2d8] text-[#986e27];
-}
-
-</style>

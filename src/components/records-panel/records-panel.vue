@@ -76,7 +76,7 @@
       </label>
       <div
         v-if="page !== 'locations'"
-        class="max-w-[230px] min-w-0 [@media(max-width:520px)]:max-w-none [@media(max-width:520px)]:flex-[1_1_120px]"
+        class="max-w-55 min-w-0 [@media(max-width:520px)]:max-w-none [@media(max-width:520px)]:flex-[1_1_120px]"
       >
         <LiSelect
           v-model="locationFilter"
@@ -95,7 +95,7 @@
       </div>
       <div
         v-if="page !== 'locations'"
-        class="max-w-[230px] min-w-0 [@media(max-width:520px)]:max-w-none [@media(max-width:520px)]:flex-[1_1_120px]"
+        class="max-w-55 min-w-0 [@media(max-width:520px)]:max-w-none [@media(max-width:520px)]:flex-[1_1_120px]"
       >
         <LiSelect v-model="borrowerFilter" class="pe-8" aria-label="篩選借閱人">
           <option value="">所有借閱人</option>
@@ -107,7 +107,7 @@
       <select
         v-if="page === 'borrowed'"
         v-model="dueFilter"
-        class="min-h-10 max-w-[230px] min-w-0 rounded-md border border-slate-200 bg-white px-[11px] py-[9px] text-[12px] text-slate-800 [@media(max-width:520px)]:max-w-none [@media(max-width:520px)]:flex-[1_1_120px]"
+        class="min-h-10 max-w-55 min-w-0 rounded-md border border-slate-200 bg-white px-[11px] py-[9px] text-[12px] text-slate-800 [@media(max-width:520px)]:max-w-none [@media(max-width:520px)]:flex-[1_1_120px]"
         aria-label="篩選到期狀態"
       >
         <option value="all">所有到期狀態</option>

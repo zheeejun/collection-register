@@ -11,6 +11,7 @@
       unit="本"
     />
     <LibraryStatsCard
+      :href="overdue ? '#borrowed?due=overdue' : '#borrowed?due=soon'"
       :label="overdue ? '已逾期圖書' : '三天內到期'"
       :value="overdue || soon"
       unit="本"

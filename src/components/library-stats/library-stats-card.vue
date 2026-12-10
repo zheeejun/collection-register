@@ -14,7 +14,12 @@ defineProps<{
     :is="href ? 'a' : 'div'"
     :href="href"
     class="flex flex-col rounded-xl border p-5 text-gray-800 [@media(max-width:1100px)]:p-4 [@media(max-width:520px)]:p-4 page-section-shadow "
-    :class="warning ? 'border-red-200 bg-red-50' : 'border-gray-200 bg-white'"
+    :class="[
+      warning ? 'border-red-200 bg-red-50' : 'border-gray-200 bg-white',
+      warning && 'transition-shadow hover:shadow-md hover:border-red-300 motion-reduce:transition-none',
+      href && 'transition-shadow hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 motion-reduce:transition-none',
+      href && !warning && 'hover:border-indigo-300',
+    ]"
   >
     <span class="text-xs text-gray-500">{{ label }}</span>
     <strong

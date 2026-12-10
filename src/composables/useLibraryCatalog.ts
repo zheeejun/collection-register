@@ -1,5 +1,5 @@
 import { computed } from 'vue'
-import { daysUntil } from '../library'
+import { daysUntil, normalizeBorrower } from '../library'
 import type { LibraryStore } from './useLibraryStore'
 import type { LibraryNavigation } from '../app/app.navigation'
 
@@ -21,7 +21,7 @@ export function useLibraryCatalog(store: LibraryStore, navigation: LibraryNaviga
       if (page.value === 'reserved' && book.status !== 'reserved') return false
       if (page.value === 'borrowed' && book.status !== 'borrowed') return false
       if (locationFilter.value && book.locationId !== locationFilter.value) return false
-      if (borrowerFilter.value && book.author.trim() !== borrowerFilter.value) return false
+      if (borrowerFilter.value && normalizeBorrower(book.author) !== normalizeBorrower(borrowerFilter.value)) return false
       if (page.value === 'borrowed' && dueFilter.value !== 'all') {
         const days = daysUntil(book.dueOn, today.value)
         if (dueFilter.value === 'overdue' && days >= 0) return false

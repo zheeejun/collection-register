@@ -51,6 +51,18 @@ test('catalog combines page, location, borrower, search, and due filters without
   assert.deepEqual(store.data.value.books.map(item => item.id), ['book-1', 'late', 'soon'])
 })
 
+test('Jessie borrower filter includes legacy aliases without changing saved records', () => {
+  const store = fixture()
+  store.data.value.books = ['Jessie', 'Yang'].map((author, index) => ({ ...book, id: String(index), author }))
+  const navigation = { page: ref('all'), query: ref(''), locationFilter: ref(''), borrowerFilter: ref('Jessie'), dueFilter: ref('all') }
+  const catalog = useLibraryCatalog(store, navigation)
+  assert.deepEqual(catalog.filteredBooks.value.map(item => item.author), ['Jessie'])
+  const editor = useLibraryEditor(store, ref('all'))
+  editor.editBook(store.data.value.books[0])
+  assert.equal(editor.bookForm.author, 'Jessie')
+  assert.equal(store.data.value.books[0].author, 'Jessie')
+})
+
 test('editor validates dates, protects referenced locations, and supports borrowing and returning', async () => {
   const store = fixture()
   const editor = useLibraryEditor(store, ref('reserved'))

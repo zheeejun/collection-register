@@ -1,6 +1,6 @@
 import { defineComponent } from 'vue'
 import type { PropType } from 'vue'
-import { daysUntil, dueLabel, renewalBlockReason, statusLabels } from '../../library'
+import { daysUntil, dueLabel, normalizeBorrower, renewalBlockReason, statusLabels } from '../../library'
 import type { Book } from '../../library'
 import type { BookTableProps } from './book-table.interface'
 import { LiButton, LiCheckbox } from '../../li-components'
@@ -35,6 +35,6 @@ export default defineComponent({
       // Keep the checkbox at its saved value until the database confirms the change.
       input.checked = !!book.hasReservation
     }
-    return { emit, locationName, locationDetail, daysUntil, dueLabel, renewalBlockReason, statusLabels, changeReservation }
+    return { emit, locationName, locationDetail, daysUntil, dueLabel, normalizeBorrower, renewalBlockReason, statusLabels, changeReservation }
   },
 })

@@ -5,6 +5,7 @@ import BookTable from '../book-table/book-table.vue'
 import LocationList from '../location-list/location-list.vue'
 import { pages } from '../../app/app.navigation'
 import type { Book, LibraryLocation } from '../../library'
+import { normalizeBorrower } from '../../library'
 import type { RecordsPanelProps } from './records-panel.interface'
 import '../../styles/main.css'
 
@@ -47,8 +48,8 @@ export default defineComponent({
     const borrowerFilter = computed({ get: () => props.borrowerFilter, set: value => emit('update:borrowerFilter', value) })
     const dueFilter = computed({ get: () => props.dueFilter, set: value => emit('update:dueFilter', value) })
     const borrowers = computed(() => [...new Set([
-      props.borrowerFilter,
-      ...props.allBooks.map(book => book.author.trim()),
+      normalizeBorrower(props.borrowerFilter),
+      ...props.allBooks.map(book => normalizeBorrower(book.author)),
     ])].filter(Boolean).sort((a, b) => a.localeCompare(b)))
     const hasBookFilters = computed(() => Boolean(
       props.query || props.locationFilter || props.borrowerFilter || props.dueFilter !== 'all',
