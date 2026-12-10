@@ -25,14 +25,12 @@
         <tr v-for="book in books" :key="book.id">
           <td>
             <div class="flex items-center gap-3.5">
-              <span class="grid h-[49px] w-[37px] shrink-0 place-items-center rounded-[3px_6px_6px_3px] border-l-4 font-[family-name:serif] text-[20px]" :class="book.status === 'borrowed' ? 'border-[#a7c0b5] bg-[#e6eeea] text-[#7f9e90]' : book.status === 'reserved' ? 'border-[#d2bb9b] bg-[#f4eadd] text-[#b19979]' : 'border-[#c4bdd9] bg-[#e9e7f1] text-[#9488b4]'" aria-hidden="true"
-                >B</span
-              >
+              <BookSpine :status="book.status" />
               <div class="min-w-0">
                 <strong class="text-sm font-semibold wrap-anywhere">{{
                   book.title || "未命名圖書"
                 }}</strong>
-                <p class="mt-[5px] text-[10px] text-[#6d7288]">
+                <p class="mt-1 text-xs text-[#6d7288]">
                   {{ normalizeBorrower(book.author) || "未填寫作者" }}
                   <span v-if="book.sn">
                     ·
@@ -41,7 +39,7 @@
                 </p>
                 <p
                   v-if="book.notes"
-                  class="mt-[5px] max-w-[420px] text-[10px] text-[#6d7288] wrap-anywhere whitespace-pre-wrap"
+                  class="mt-1 max-w-[420px] text-[10px] text-[#6d7288] wrap-anywhere whitespace-pre-wrap"
                 >
                   {{ book.notes }}
                 </p>
@@ -52,7 +50,7 @@
             <span class="wrap-anywhere">{{
               locationName(book.locationId)
             }}</span>
-            <p class="mt-[5px] text-[10px] text-[#6d7288]">{{ locationDetail(book.locationId) }}</p>
+            <p class="mt-1 text-xs text-[#6d7288]">{{ locationDetail(book.locationId) }}</p>
           </td>
           <td>
             <template v-if="page === 'borrowed'">
@@ -64,23 +62,23 @@
                   book.dueOn
                 }}</strong>
               </p>
-              <span
-                class="inline-block rounded-sm px-[9px] py-[3px] text-[10px] whitespace-nowrap"
-                :class="daysUntil(book.dueOn, today) < 0 ? 'bg-[#fcecef] text-[#af4252]' : daysUntil(book.dueOn, today) >= 0 && daysUntil(book.dueOn, today) <= 3 ? 'bg-[#fff2d8] text-[#986e27]' : 'bg-[#edf2ef] text-[#4e7a64]'"
+              <li-tag
+                class="whitespace-nowrap"
+                :variant="daysUntil(book.dueOn, today) < 0 ? 'danger' : daysUntil(book.dueOn, today) >= 0 && daysUntil(book.dueOn, today) <= 3 ? 'warn' : 'success'"
               >
                 {{ dueLabel(book.dueOn, today) }}
-              </span>
+              </li-tag>
             </template>
             <template v-else-if="page === 'reserved'">
               <span class="mb-1 inline-block text-xs tabular-nums">{{
                 book.reservedOn || "未設定"
               }}</span>
               <br />
-              <span class="inline-block rounded-sm bg-[#faf1de] px-[9px] py-[3px] text-[10px] whitespace-nowrap text-[#947237]">已預約</span>
+              <li-tag variant="warn" class="whitespace-nowrap">已預約</li-tag>
             </template>
-            <span v-else class="inline-block rounded-sm px-[9px] py-[3px] text-[10px] whitespace-nowrap" :class="book.status === 'reserved' ? 'bg-[#faf1de] text-[#947237]' : book.status === 'borrowed' ? 'bg-[#eeebf6] text-[#665397]' : book.status === 'returned' ? 'bg-[#f0f1f4] text-[#6b7280]' : 'bg-[#edf2ef] text-[#4e7a64]'">{{
+            <li-tag v-else class="whitespace-nowrap" :variant="book.status === 'reserved' ? 'warn' : book.status === 'borrowed' ? 'primary' : book.status === 'returned' ? 'secondary' : 'success'">{{
               statusLabels[book.status]
-            }}</span>
+            }}</li-tag>
           </td>
           <td>
             <div class="flex flex-wrap gap-x-3 gap-y-1.5">

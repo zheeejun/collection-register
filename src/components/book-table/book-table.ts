@@ -3,11 +3,12 @@ import type { PropType } from 'vue'
 import { daysUntil, dueLabel, normalizeBorrower, renewalBlockReason, statusLabels } from '../../library'
 import type { Book } from '../../library'
 import type { BookTableProps } from './book-table.interface'
-import { LiButton, LiCheckbox } from '../../li-components'
+import { LiButton, LiCheckbox, LiTag } from '../../li-components'
+import BookSpine from './book-spine.vue'
 
 export default defineComponent({
   name: 'BookTable',
-  components: { LiButton, LiCheckbox },
+  components: { BookSpine, LiButton, LiCheckbox, LiTag },
   props: {
     books: { type: Array as PropType<BookTableProps['books']>, required: true },
     locations: { type: Array as PropType<BookTableProps['locations']>, required: true },

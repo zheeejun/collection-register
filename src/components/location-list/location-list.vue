@@ -1,34 +1,45 @@
 <script lang="ts" src="./location-list.ts"></script>
 
 <template>
-  <div class="location-grid">
-    <article v-for="place in locations" :key="place.id" class="location-card">
-      <div class="location-card-top">
-        <span class="location-icon" aria-hidden="true">⌂</span>
-        <span class="location-book-count">
-          {{ locationCount(place.id) }}
-          本圖書
+  <div
+    class="grid grid-cols-2 gap-4.5 px-6 pb-6 max-[520px]:grid-cols-1 max-[520px]:px-4"
+  >
+    <article
+      v-for="place in locations"
+      :key="place.id"
+      class="rounded-lg border border-gray-200 p-5 text-gray-800 wrap-anywhere"
+    >
+      <div class="flex flex-wrap items-center justify-left gap-3 text-center">
+        <span
+          class="grid size-8 place-items-center rounded-lg bg-indigo-100 text-indigo-500"
+        >
+          <li-icon name="home" />
         </span>
-      </div>
-      <h3>{{ place.name }}</h3>
-      <p>{{ place.address || '尚未填寫地址' }}</p>
-      <dl>
-        <div>
-          <dt>樓層／區域</dt>
-          <dd>{{ place.floor || '—' }}</dd>
+
+        <h3 class="text-base font-medium">{{ place.name }}</h3>
+        <span class="text-xs text-gray-500"
+          >{{ locationCount(place.id) }} 本圖書</span
+        >
+        <p
+          v-if="place.notes"
+          class="m-0 max-w-[420px] text-xs text-gray-500 wrap-anywhere whitespace-pre-wrap"
+        >
+          {{ place.notes }}
+        </p>
+        <div class="flex items-center justify-center gap-1 border-l border-gray-200 pl-3">
+          <li-button size="sm" :disabled="saving" @click="emit('edit', place)"
+            >編輯</li-button>
+
+          <li-button
+            variant="quiet"
+            size="sm"
+            :disabled="saving"
+            @click="emit('delete', place)"
+          >
+            刪除
+          </li-button>
         </div>
-        <div>
-          <dt>書架／櫃位</dt>
-          <dd>{{ place.shelf || '—' }}</dd>
-        </div>
-      </dl>
-      <p v-if="place.notes" class="record-note">{{ place.notes }}</p>
-      <div class="card-actions">
-        <li-button variant="plain" class="text-button" :disabled="saving" @click="emit('edit', place)">編輯地點</li-button>
-        <li-button variant="plain" class="text-button danger-text" :disabled="saving" @click="emit('delete', place)">刪除</li-button>
       </div>
     </article>
   </div>
 </template>
-
-<style scoped src="./location-list.css"></style>

@@ -15,5 +15,11 @@ export default defineComponent({
     cloud: Boolean,
     fatalError: { type: String, default: '' },
   },
-  setup() { return { pages } },
+  setup() {
+    function scrollToTop(event: MouseEvent) {
+      if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+    }
+    return { pages, scrollToTop }
+  },
 })

@@ -4,12 +4,14 @@ import copy from '../../assets/icons/CopyIcon.svg?no-inline'
 import dragHandle from '../../assets/icons/DragHandleIcon.svg?no-inline'
 import trash from '../../assets/icons/TrashIcon.svg?no-inline'
 import favicon from '../../assets/icons/favicon.svg?no-inline'
+import home from '../../assets/icons/home.svg?no-inline'
 
 const icons = {
   'chevron-down': `${chevronDown}#ChevronDownIcon`,
   copy: `${copy}#CopyIcon`,
   'drag-handle': `${dragHandle}#DragHandleIcon`,
   trash: `${trash}#TrashIcon`,
+  home: `${home}#HomeIcon`,
   favicon,
 } as const
 
