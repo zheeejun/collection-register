@@ -3,19 +3,19 @@
 <template>
   <div class="overflow-x-auto">
     <table
-      class="w-full min-w-[740px] border-collapse text-left text-indigo-900 [&_th]:border-y [&_th]:border-[#e5e7f0] [&_th]:bg-[#fafafd] [&_th]:px-5 [&_th]:py-[13px] [&_th]:text-[11px] [&_th]:font-medium [&_th]:text-[#6d7288] [&_td]:border-b [&_td]:border-[#eff0f5] [&_td]:px-5 [&_td]:py-[21px] [&_td]:align-middle [&_td]:text-[12px] [&_th:first-child]:w-[36%] [&_th:first-child]:pl-6 [&_td:first-child]:w-[36%] [&_td:first-child]:pl-6"
+      class="w-full min-w-[740px] border-collapse text-left text-gray-800 [&_th]:border-y [&_th]:border-[#e5e7f0] [&_th]:bg-[#fafafd] [&_th]:px-5 [&_th]:py-[13px] [&_th]:text-xs [&_th]:font-medium [&_th]:text-[#6d7288] [&_td]:border-b [&_td]:border-[#eff0f5] [&_td]:px-5 [&_td]:py-[21px] [&_td]:align-middle [&_td]:text-[12px] [&_th:first-child]:w-[36%] [&_th:first-child]:pl-6 [&_td:first-child]:w-[36%] [&_td:first-child]:pl-6"
     >
       <thead>
         <tr>
           <th scope="col">圖書資訊</th>
-          <th scope="col">實際館藏地點</th>
+          <th scope="col">館藏地點</th>
           <th scope="col">
             {{
               page === "reserved"
                 ? "預約日期"
                 : page === "borrowed"
                   ? "借書日 → 到期日"
-                  : "閱讀狀態"
+                  : "狀態"
             }}
           </th>
           <th scope="col">操作</th>
@@ -30,7 +30,7 @@
                 <strong class="text-sm font-semibold wrap-anywhere">{{
                   book.title || "未命名圖書"
                 }}</strong>
-                <p class="mt-1 text-xs text-[#6d7288]">
+                <p class="mt-1 text-xs text-gray-500">
                   {{ normalizeBorrower(book.author) || "未填寫作者" }}
                   <span v-if="book.sn">
                     ·
@@ -39,7 +39,7 @@
                 </p>
                 <p
                   v-if="book.notes"
-                  class="mt-1 max-w-[420px] text-[10px] text-[#6d7288] wrap-anywhere whitespace-pre-wrap"
+                  class="mt-1 max-w-[420px] text-xs text-gray-500 wrap-anywhere whitespace-pre-wrap"
                 >
                   {{ book.notes }}
                 </p>
@@ -50,7 +50,9 @@
             <span class="wrap-anywhere">{{
               locationName(book.locationId)
             }}</span>
-            <p class="mt-1 text-xs text-[#6d7288]">{{ locationDetail(book.locationId) }}</p>
+            <p class="mt-1 text-xs">
+              {{ locationDetail(book.locationId) }}
+            </p>
           </td>
           <td>
             <template v-if="page === 'borrowed'">
@@ -64,7 +66,14 @@
               </p>
               <li-tag
                 class="whitespace-nowrap"
-                :variant="daysUntil(book.dueOn, today) < 0 ? 'danger' : daysUntil(book.dueOn, today) >= 0 && daysUntil(book.dueOn, today) <= 3 ? 'warn' : 'success'"
+                :variant="
+                  daysUntil(book.dueOn, today) < 0
+                    ? 'danger'
+                    : daysUntil(book.dueOn, today) >= 0 &&
+                        daysUntil(book.dueOn, today) <= 3
+                      ? 'warn'
+                      : 'success'
+                "
               >
                 {{ dueLabel(book.dueOn, today) }}
               </li-tag>
@@ -76,9 +85,20 @@
               <br />
               <li-tag variant="warn" class="whitespace-nowrap">已預約</li-tag>
             </template>
-            <li-tag v-else class="whitespace-nowrap" :variant="book.status === 'reserved' ? 'warn' : book.status === 'borrowed' ? 'primary' : book.status === 'returned' ? 'secondary' : 'success'">{{
-              statusLabels[book.status]
-            }}</li-tag>
+            <li-tag
+              v-else
+              class="whitespace-nowrap"
+              :variant="
+                book.status === 'reserved'
+                  ? 'warn'
+                  : book.status === 'borrowed'
+                    ? 'primary'
+                    : book.status === 'returned'
+                      ? 'secondary'
+                      : 'success'
+              "
+              >{{ statusLabels[book.status] }}</li-tag
+            >
           </td>
           <td>
             <div class="flex flex-wrap gap-x-3 gap-y-1.5">
@@ -142,4 +162,3 @@
     </table>
   </div>
 </template>
-

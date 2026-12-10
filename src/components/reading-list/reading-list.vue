@@ -36,16 +36,17 @@ async function remove(item: ReadingListItem) {
       <LiButton variant="primary" :disabled="disabled || saving" @click="edit()">新增書籍</LiButton>
     </div>
     <p v-if="!items.length" class="mt-6 text-sm text-slate-500">目前沒有書籍，新增一本開始記錄。</p>
+
     <ul v-else class="mt-4 divide-y divide-slate-200">
       <li v-for="item in items" :key="item.id" class="flex flex-wrap items-start justify-between gap-3 py-4">
         <div class="min-w-0">
-          <h3 class="font-medium text-slate-800">{{ item.title }}</h3>
+          <h5 class="font-medium text-indigo-600">{{ item.title }}</h5>
           <p v-if="item.author" class="mt-1 text-sm text-slate-500">{{ item.author }}</p>
           <p v-if="item.notes" class="mt-1 whitespace-pre-wrap text-sm text-slate-500">{{ item.notes }}</p>
         </div>
         <div class="flex gap-2">
-          <LiButton :disabled="disabled || saving" @click="edit(item)">編輯</LiButton>
-          <LiButton :disabled="disabled || saving" @click="remove(item)">刪除</LiButton>
+          <LiButton :disabled="disabled || saving" @click="edit(item)" size="sm">編輯</LiButton>
+          <LiButton :disabled="disabled || saving" @click="remove(item)" size="sm">刪除</LiButton>
         </div>
       </li>
     </ul>

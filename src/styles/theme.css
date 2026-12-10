@@ -4,6 +4,7 @@
 @layer base {
   :root {
     @apply scheme-light dark:scheme-dark;
+    scrollbar-color: light-dark(var(--color-indigo-300), var(--color-indigo-400)) light-dark(var(--color-indigo-50), var(--color-indigo-950));
   }
 
   ::selection {
