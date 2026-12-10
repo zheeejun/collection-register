@@ -18,15 +18,14 @@ defineProps<{ collection: SharedCollection | null; error: string }>()
           <table class="w-full border-collapse text-left text-sm">
             <caption class="sr-only">分享的館藏清單</caption>
             <thead class="bg-indigo-100">
-              <tr><th scope="col" class="p-3">#</th><th scope="col" class="p-3">書名</th><th scope="col" class="p-3">時間</th><th scope="col" class="p-3">狀態</th><th scope="col" class="p-3">到期日</th></tr>
+              <tr><th scope="col" class="p-3">#</th><th scope="col" class="p-3">書名</th><th scope="col" class="p-3">館藏地點</th><th scope="col" class="p-3">索書號</th></tr>
             </thead>
             <tbody>
               <tr v-for="(row, index) in collection.rows" :key="row.id" class="border-t border-indigo-200 dark:border-indigo-800">
                 <td class="p-3 align-top tabular-nums">{{ index + 1 }}</td>
                 <td class="min-w-40 p-3 align-top whitespace-pre-wrap wrap-anywhere">{{ row.title }}</td>
-                <td class="min-w-32 p-3 align-top whitespace-pre-wrap wrap-anywhere">{{ row.time }}</td>
-                <td class="min-w-28 p-3 align-top whitespace-pre-wrap wrap-anywhere">{{ row.status }}</td>
-                <td class="min-w-32 p-3 align-top whitespace-pre-wrap wrap-anywhere">{{ row.dueDate }}</td>
+                <td class="min-w-32 p-3 align-top whitespace-pre-wrap wrap-anywhere">{{ row.loc }}</td>
+                <td class="min-w-28 p-3 align-top whitespace-pre-wrap wrap-anywhere">{{ row.sn }}</td>
               </tr>
             </tbody>
           </table>
