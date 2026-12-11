@@ -1,4 +1,4 @@
-export type Page = 'all' | 'reserved' | 'borrowed' | 'read' | 'locations'| 'book-wish' | 'purchased'
+export type Page = 'all' | 'reserved' | 'borrowed' | 'available' | 'read' | 'locations'| 'book-wish' | 'purchased'
 
 export interface PageDefinition {
   id: Page

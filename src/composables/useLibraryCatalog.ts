@@ -20,6 +20,7 @@ export function useLibraryCatalog(store: LibraryStore, navigation: LibraryNaviga
     const books = data.value.books.filter(book => {
       if (page.value === 'reserved' && book.status !== 'reserved') return false
       if (page.value === 'borrowed' && book.status !== 'borrowed') return false
+      if (page.value === 'available' && book.status !== 'available') return false
       if (page.value === 'read' && book.status !== 'returned') return false
       if (locationFilter.value && book.locationId !== locationFilter.value) return false
       if (borrowerFilter.value && normalizeBorrower(book.author) !== normalizeBorrower(borrowerFilter.value)) return false
@@ -37,6 +38,6 @@ export function useLibraryCatalog(store: LibraryStore, navigation: LibraryNaviga
   ))
 
 
-  const counts = computed(() => ({ all: data.value.books.length, reserved: reserved.value.length, borrowed: borrowed.value.length, read: data.value.books.filter(book => book.status === 'returned').length, locations: data.value.locations.length, 'book-wish': (data.value.readingList ?? []).filter(item => item.kind === 'wish').length, purchased: (data.value.readingList ?? []).filter(item => item.kind === 'purchased').length }))
+  const counts = computed(() => ({ all: data.value.books.length, reserved: reserved.value.length, borrowed: borrowed.value.length, available: data.value.books.filter(book => book.status === 'available').length, read: data.value.books.filter(book => book.status === 'returned').length, locations: data.value.locations.length, 'book-wish': (data.value.readingList ?? []).filter(item => item.kind === 'wish').length, purchased: (data.value.readingList ?? []).filter(item => item.kind === 'purchased').length }))
   return { reserved, borrowed, overdue, soon, filteredBooks, filteredLocations, counts }
 }
