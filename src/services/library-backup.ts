@@ -1,4 +1,4 @@
-import { ebookPlatformLabels } from '../library'
+import { addLoanDays, ebookPlatformLabels } from '../library'
 import type { Book, LibraryData, LibraryLocation, ReadingListItem } from '../library'
 
 const bookFields = ['id', 'title', 'author', 'sn', 'locationId', 'status', 'reservedOn', 'borrowedOn', 'dueOn', 'notes'] as const
@@ -36,14 +36,16 @@ export function parseLibraryData(value: unknown): LibraryData {
   const readingList = readingListSource === undefined ? undefined : rows<ReadingListItem>(
     readingListSource, ['id', 'kind', 'title', 'author', 'notes'],
   ).map((item, index): ReadingListItem => {
-    const { format, ebookPlatform } = readingListSource[index] as Record<string, unknown>
+    const { format, ebookPlatform, purchasedOn } = readingListSource[index] as Record<string, unknown>
     if (!['wish', 'purchased'].includes(item.kind) || !item.title.trim()) return fail()
     if (format !== undefined && (item.kind !== 'purchased' || (format !== 'ebook' && format !== 'print'))) return fail()
     if (ebookPlatform !== undefined && (format !== 'ebook' || typeof ebookPlatform !== 'string' || !Object.hasOwn(ebookPlatformLabels, ebookPlatform))) return fail()
+    if (purchasedOn !== undefined && (item.kind !== 'purchased' || typeof purchasedOn !== 'string' || !addLoanDays(purchasedOn, 0))) return fail()
     return {
       ...item,
       ...(format === undefined ? {} : { format }),
       ...(ebookPlatform === undefined ? {} : { ebookPlatform: ebookPlatform as ReadingListItem['ebookPlatform'] }),
+      ...(purchasedOn === undefined ? {} : { purchasedOn }),
     }
   })
   if (books.some(book => !['available', 'reserved', 'borrowed', 'returned'].includes(book.status)

@@ -58,7 +58,7 @@ test('reading lists survive backup parsing and reject invalid entries', () => {
     { id: 'wish', kind: 'wish', title: '想讀的書', author: '作者', notes: '備註' },
     { id: 'bought', kind: 'purchased', title: '已購的書', author: '', notes: '' },
     { id: 'ebook', kind: 'purchased', title: '已購電子書', author: '', notes: '', format: 'ebook' },
-    { id: 'print', kind: 'purchased', title: '已購紙本書', author: '', notes: '', format: 'print' },
+    { id: 'print', kind: 'purchased', title: '已購紙本書', author: '', notes: '', format: 'print', purchasedOn: '2024-02-29' },
   ] }
   assert.deepEqual(parseLibraryData(JSON.parse(JSON.stringify(data))), data)
   for (const ebookPlatform of ['hyread', 'kobo', 'readmoo', 'pubu', 'eslite']) {
@@ -68,6 +68,7 @@ test('reading lists survive backup parsing and reject invalid entries', () => {
   assert.throws(() => parseLibraryData({ ...empty(), readingList: [{ ...data.readingList[2], ebookPlatform: 'unknown' }] }), /資料格式不正確/)
   assert.throws(() => parseLibraryData({ ...empty(), readingList: [{ ...data.readingList[3], ebookPlatform: 'kobo' }] }), /資料格式不正確/)
   assert.throws(() => parseLibraryData({ ...empty(), readingList: [{ ...data.readingList[1], format: 'audio' }] }), /資料格式不正確/)
+  assert.throws(() => parseLibraryData({ ...empty(), readingList: [{ ...data.readingList[3], purchasedOn: '2026-02-29' }] }), /資料格式不正確/)
   for (const readingList of [null, [{ ...data.readingList[0], kind: 'other' }], [{ ...data.readingList[0], title: ' ' }], [data.readingList[0], data.readingList[0]]]) {
     assert.throws(() => parseLibraryData({ ...empty(), readingList }), /資料格式不正確/)
   }

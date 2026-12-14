@@ -24,8 +24,12 @@ function edit(item?: ReadingListItem) {
 }
 async function save() {
   if (!draft.value) return
-  const { ebookPlatform, ...item } = draft.value
-  const savedItem = item.format === 'ebook' && ebookPlatform ? { ...item, ebookPlatform } : item
+  const { ebookPlatform, purchasedOn, ...item } = draft.value
+  const savedItem: ReadingListItem = {
+    ...item,
+    ...(item.format === 'ebook' && ebookPlatform ? { ebookPlatform } : {}),
+    ...(item.kind === 'purchased' && purchasedOn ? { purchasedOn } : {}),
+  }
   if (await props.saveItem(savedItem)) draft.value = null
 }
 async function remove(item: ReadingListItem) {
@@ -52,6 +56,9 @@ function findInLibrary(item: ReadingListItem) {
         <option v-for="(label, platform) in ebookPlatformLabels" :key="platform" :value="platform">{{ label }}</option>
       </LiSelect>
     </LiFormField>
+    <LiFormField v-if="kind === 'purchased'" label="購買日期">
+      <LiInput v-model="draft.purchasedOn" type="date" max="9999-12-31" />
+    </LiFormField>
     <LiFormField label="備註" class="full-width"><LiTextarea v-model="draft.notes" maxlength="2000" rows="2" /></LiFormField>
   </LiForm>
   <section class="rounded-xl border border-gray-200 bg-white p-6" :aria-label="title">
@@ -67,6 +74,9 @@ function findInLibrary(item: ReadingListItem) {
           <h5 class="font-medium text-gray-800">{{ item.title }}</h5>
           <p v-if="kind === 'purchased' && item.format" class="mt-1 text-sm text-gray-500">
             {{ formats[item.format] }}<template v-if="item.ebookPlatform"> · {{ ebookPlatformLabels[item.ebookPlatform] }}</template>
+          </p>
+          <p v-if="kind === 'purchased' && item.purchasedOn" class="mt-1 text-sm text-gray-500">
+            購買日期 <time :datetime="item.purchasedOn">{{ item.purchasedOn }}</time>
           </p>
           <p v-if="item.author" class="mt-1 text-sm text-gray-500">{{ item.author }}</p>
           <p v-if="item.notes" class="mt-1 whitespace-pre-wrap text-sm text-gray-500">{{ item.notes }}</p>
