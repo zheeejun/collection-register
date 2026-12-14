@@ -1,9 +1,17 @@
-import type { Book, BookStatus, LibraryData } from './models/library.interface'
+import type { Book, BookStatus, LibraryData, ReadingListItem } from './models/library.interface'
 export type { BookStatus, Book, LibraryData, LibraryLocation, ReadingListItem } from './models/library.interface'
 
 export const statusLabels: Record<BookStatus, string> = {
   available: '館藏中', reserved: '已預約', borrowed: '已借出', returned: '已歸還',
 }
+export const ebookPlatformLabels = {
+  hyread: 'HyRead',
+  kobo: 'Kobo',
+  readmoo: 'Readmoo',
+  pubu: 'Pubu',
+  eslite: 'Eslite 誠品',
+} satisfies Record<NonNullable<ReadingListItem['ebookPlatform']>, string>
+
 export function localDate(date = new Date()) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
 }

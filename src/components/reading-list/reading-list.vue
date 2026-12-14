@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { ebookPlatformLabels } from '../../library'
 import type { ReadingListItem } from '../../library'
-import { LiButton, LiForm, LiFormField, LiInput, LiTextarea } from '../../li-components'
+import { LiButton, LiForm, LiFormField, LiInput, LiSelect, LiTextarea } from '../../li-components'
 
 const props = defineProps<{
   kind: ReadingListItem['kind']
@@ -11,13 +12,21 @@ const props = defineProps<{
   saveItem: (item: ReadingListItem) => Promise<boolean>
   deleteItem: (item: ReadingListItem) => Promise<boolean>
 }>()
-const draft = ref<ReadingListItem | null>(null)
+type ReadingListDraft = Omit<ReadingListItem, 'ebookPlatform'> & {
+  ebookPlatform?: ReadingListItem['ebookPlatform'] | ''
+}
+
+const draft = ref<ReadingListDraft | null>(null)
 const title = props.kind === 'wish' ? '書籍願望清單' : '已購書籍'
+const formats = { ebook: '電子書', print: '紙本書' } as const
 function edit(item?: ReadingListItem) {
   draft.value = item ? { ...item } : { id: '', kind: props.kind, title: '', author: '', notes: '' }
 }
 async function save() {
-  if (draft.value && await props.saveItem(draft.value)) draft.value = null
+  if (!draft.value) return
+  const { ebookPlatform, ...item } = draft.value
+  const savedItem = item.format === 'ebook' && ebookPlatform ? { ...item, ebookPlatform } : item
+  if (await props.saveItem(savedItem)) draft.value = null
 }
 async function remove(item: ReadingListItem) {
   if (window.confirm(`確定刪除「${item.title}」？`) && await props.deleteItem(item) && draft.value?.id === item.id) draft.value = null
@@ -31,21 +40,36 @@ function findInLibrary(item: ReadingListItem) {
   <LiForm v-if="draft" :title="draft.id ? '編輯書籍' : '新增書籍'" label="書籍資料" submit-label="儲存" :saving="saving" :submit-disabled="disabled" @submit="save" @cancel="draft = null">
     <LiFormField label="書名" required><LiInput v-model="draft.title" required maxlength="300" /></LiFormField>
     <LiFormField label="作者"><LiInput v-model="draft.author" maxlength="300" /></LiFormField>
+    <LiFormField v-if="kind === 'purchased'" label="書籍格式" required>
+      <LiSelect v-model="draft.format" required>
+        <option value="" disabled>請選擇書籍格式</option>
+        <option v-for="(label, format) in formats" :key="format" :value="format">{{ label }}</option>
+      </LiSelect>
+    </LiFormField>
+    <LiFormField v-if="kind === 'purchased' && draft.format === 'ebook'" label="電子書平台">
+      <LiSelect v-model="draft.ebookPlatform" aria-label="電子書平台">
+        <option value="">未指定</option>
+        <option v-for="(label, platform) in ebookPlatformLabels" :key="platform" :value="platform">{{ label }}</option>
+      </LiSelect>
+    </LiFormField>
     <LiFormField label="備註" class="full-width"><LiTextarea v-model="draft.notes" maxlength="2000" rows="2" /></LiFormField>
   </LiForm>
-  <section class="rounded-xl border border-slate-200 bg-white p-6" :aria-label="title">
+  <section class="rounded-xl border border-gray-200 bg-white p-6" :aria-label="title">
     <div class="flex items-center justify-between gap-3">
-      <h2 class="text-base font-semibold text-slate-800">{{ title }} <span class="text-sm text-slate-500">{{ items.length }}</span></h2>
+      <h2 class="text-base font-semibold text-gray-800">{{ title }} <span class="text-sm text-gray-500">{{ items.length }}</span></h2>
       <LiButton variant="primary" :disabled="disabled || saving" @click="edit()">新增書籍</LiButton>
     </div>
-    <p v-if="!items.length" class="mt-6 text-sm text-slate-500">目前沒有書籍，新增一本開始記錄。</p>
+    <p v-if="!items.length" class="mt-6 text-sm text-gray-500">目前沒有書籍，新增一本開始記錄。</p>
 
-    <ul v-else class="mt-4 divide-y divide-slate-200">
+    <ul v-else class="mt-4 divide-y divide-gray-200">
       <li v-for="item in items" :key="item.id" class="flex flex-wrap items-start justify-between gap-3 py-4">
         <div class="min-w-0">
           <h5 class="font-medium text-gray-800">{{ item.title }}</h5>
-          <p v-if="item.author" class="mt-1 text-sm text-slate-500">{{ item.author }}</p>
-          <p v-if="item.notes" class="mt-1 whitespace-pre-wrap text-sm text-slate-500">{{ item.notes }}</p>
+          <p v-if="kind === 'purchased' && item.format" class="mt-1 text-sm text-gray-500">
+            {{ formats[item.format] }}<template v-if="item.ebookPlatform"> · {{ ebookPlatformLabels[item.ebookPlatform] }}</template>
+          </p>
+          <p v-if="item.author" class="mt-1 text-sm text-gray-500">{{ item.author }}</p>
+          <p v-if="item.notes" class="mt-1 whitespace-pre-wrap text-sm text-gray-500">{{ item.notes }}</p>
         </div>
         <div class="flex gap-2">
           <LiButton :disabled="disabled || saving" @click="edit(item)" size="sm">編輯</LiButton>

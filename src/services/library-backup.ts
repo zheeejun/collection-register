@@ -1,3 +1,4 @@
+import { ebookPlatformLabels } from '../library'
 import type { Book, LibraryData, LibraryLocation, ReadingListItem } from '../library'
 
 const bookFields = ['id', 'title', 'author', 'sn', 'locationId', 'status', 'reservedOn', 'borrowedOn', 'dueOn', 'notes'] as const
@@ -30,9 +31,21 @@ export function parseLibraryData(value: unknown): LibraryData {
     return { ...book, hasReservation, renewalCount, ...(rating === undefined ? {} : { rating: rating as 1 | 2 | 3 | 4 | 5 }), ...(review === undefined ? {} : { review: review as string }) }
   })
   const locations = rows<LibraryLocation>(source.locations, placeFields)
-  if (source.readingList !== undefined && !Array.isArray(source.readingList)) return fail()
-  const readingList = source.readingList === undefined ? undefined : rows<ReadingListItem>(source.readingList as unknown[], ['id', 'kind', 'title', 'author', 'notes'])
-  if (readingList?.some(item => !['wish', 'purchased'].includes(item.kind) || !item.title.trim())) return fail()
+  const readingListSource = source.readingList
+  if (readingListSource !== undefined && !Array.isArray(readingListSource)) return fail()
+  const readingList = readingListSource === undefined ? undefined : rows<ReadingListItem>(
+    readingListSource, ['id', 'kind', 'title', 'author', 'notes'],
+  ).map((item, index): ReadingListItem => {
+    const { format, ebookPlatform } = readingListSource[index] as Record<string, unknown>
+    if (!['wish', 'purchased'].includes(item.kind) || !item.title.trim()) return fail()
+    if (format !== undefined && (item.kind !== 'purchased' || (format !== 'ebook' && format !== 'print'))) return fail()
+    if (ebookPlatform !== undefined && (format !== 'ebook' || typeof ebookPlatform !== 'string' || !Object.hasOwn(ebookPlatformLabels, ebookPlatform))) return fail()
+    return {
+      ...item,
+      ...(format === undefined ? {} : { format }),
+      ...(ebookPlatform === undefined ? {} : { ebookPlatform: ebookPlatform as ReadingListItem['ebookPlatform'] }),
+    }
+  })
   if (books.some(book => !['available', 'reserved', 'borrowed', 'returned'].includes(book.status)
     || (book.locationId && !locations.some(place => place.id === book.locationId)))) return fail()
   return { version: 1, books, locations, ...(readingList === undefined ? {} : { readingList }) }
