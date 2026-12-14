@@ -1,26 +1,27 @@
 <script setup lang="ts">
-import chevronDown from '../../assets/icons/ChevronDownIcon.svg?no-inline'
-import copy from '../../assets/icons/CopyIcon.svg?no-inline'
-import dragHandle from '../../assets/icons/DragHandleIcon.svg?no-inline'
-import trash from '../../assets/icons/TrashIcon.svg?no-inline'
-import favicon from '../../assets/icons/favicon.svg?no-inline'
-import home from '../../assets/icons/home.svg?no-inline'
+import { computed } from 'vue'
+import { UTILITY_ICONS } from './utility-icons'
 
-const icons = {
-  'chevron-down': `${chevronDown}#ChevronDownIcon`,
-  copy: `${copy}#CopyIcon`,
-  'drag-handle': `${dragHandle}#DragHandleIcon`,
-  trash: `${trash}#TrashIcon`,
-  home: `${home}#HomeIcon`,
-  favicon,
-} as const
+const props = withDefaults(defineProps<{
+  name?: keyof typeof UTILITY_ICONS
+  svg?: string
+  size?: number | string
+  label?: string
+}>(), { size: 20 })
 
-withDefaults(defineProps<{ name: keyof typeof icons, size?: number | string, label?: string }>(), { size: 20 })
+const customSvg = computed(() => props.svg?.trim())
+const isFavicon = computed(() => !customSvg.value && props.name === 'favicon')
+const iconMarkup = computed(() => props.name ? UTILITY_ICONS[props.name]?.default : undefined)
+const imageHref = computed(() => {
+  // Keep the favicon's internal pattern IDs scoped to each image.
+  const svg = customSvg.value || (isFavicon.value ? iconMarkup.value?.trim() : undefined)
+  return svg ? `data:image/svg+xml,${encodeURIComponent(svg)}` : undefined
+})
 </script>
 
 <template>
-  <svg :width="size" :height="size" :viewBox="name === 'favicon' ? '0 0 48 46' : '0 0 20 20'" :aria-hidden="label ? undefined : 'true'" :aria-label="label" :role="label ? 'img' : undefined" focusable="false">
-    <image v-if="name === 'favicon'" :href="icons.favicon" width="48" height="46" />
-    <use v-else :href="icons[name]" />
+  <svg :width="size" :height="size" :viewBox="isFavicon ? '0 0 48 46' : '0 0 20 20'" :aria-hidden="label ? undefined : 'true'" :aria-label="label" :role="label ? 'img' : undefined" focusable="false">
+    <image v-if="imageHref" :href="imageHref" :width="isFavicon ? 48 : 20" :height="isFavicon ? 46 : 20" />
+    <g v-else-if="iconMarkup" v-html="iconMarkup" />
   </svg>
 </template>
