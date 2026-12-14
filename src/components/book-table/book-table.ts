@@ -37,9 +37,6 @@ export default defineComponent({
       // Keep the checkbox at its saved value until the database confirms the change.
       input.checked = !!book.hasReservation
     }
-    function scrollToTop() {
-      window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
-    }
-    return { emit, locationName, locationDetail, daysUntil, dueLabel, normalizeBorrower, renewalBlockReason, statusLabels, changeReservation, scrollToTop }
+    return { emit, locationName, locationDetail, daysUntil, dueLabel, normalizeBorrower, renewalBlockReason, statusLabels, changeReservation }
   },
 })

@@ -109,7 +109,7 @@
                 variant="primary"
                 size="sm"
                 :disabled="saving"
-                @click="emit('review', book); scrollToTop()"
+                @click="emit('review', book)"
               >評價</li-button>
               <li-button
                 v-else-if="book.status !== 'borrowed'"
@@ -160,7 +160,7 @@
               <li-button
                 size="sm"
                 :disabled="saving"
-                @click="emit('edit', book); scrollToTop()"
+                @click="emit('edit', book)"
                 >編輯</li-button
               >
               <li-button

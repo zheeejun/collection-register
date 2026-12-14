@@ -180,28 +180,30 @@
         >
       </div>
 
-      <BookForm
-        v-if="editor === 'book'"
-        :initial="bookForm"
-        :locations="data.locations"
-        :saving="saving"
-        @submit="submitBook"
-        @cancel="closeEditor"
-      />
-      <LocationForm
-        v-if="editor === 'location'"
-        :initial="placeForm"
-        :saving="saving"
-        @submit="submitPlace"
-        @cancel="closeEditor"
-      />
-      <BookReview
-        v-if="editor === 'review'"
-        :form="reviewForm"
-        :saving="saving"
-        @submit="submitReview"
-        @cancel="closeEditor"
-      />
+      <div v-if="editor" ref="editorFrame" class="scroll-mt-4">
+        <BookForm
+          v-if="editor === 'book'"
+          :initial="bookForm"
+          :locations="data.locations"
+          :saving="saving"
+          @submit="submitBook"
+          @cancel="closeEditor"
+        />
+        <LocationForm
+          v-else-if="editor === 'location'"
+          :initial="placeForm"
+          :saving="saving"
+          @submit="submitPlace"
+          @cancel="closeEditor"
+        />
+        <BookReview
+          v-else
+          :form="reviewForm"
+          :saving="saving"
+          @submit="submitReview"
+          @cancel="closeEditor"
+        />
+      </div>
       <ReadingList
         v-if="page === 'book-wish' || page === 'purchased'"
         :key="page"
@@ -236,12 +238,12 @@
         :fatal-error="fatalError"
         @add-book="editBook()"
         @add-location="editPlace()"
-        @edit-book="editBook"
-        @edit-location="editPlace"
+        @edit-book="editBook($event); scrollToEditor()"
+        @edit-location="editPlace($event); scrollToEditor()"
         @borrow="prepareBorrow"
         @return="returnBook"
         @renew="renewBook"
-        @review="editReview"
+        @review="editReview($event); scrollToEditor()"
         @reservation="setReservation"
         @share="shareBooks"
         @delete-book="requestDelete('book', $event.id, $event.title)"

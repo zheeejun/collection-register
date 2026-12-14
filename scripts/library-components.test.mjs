@@ -283,11 +283,11 @@ test('breadcrumbs render the current page and hide separators from assistive tec
   assert.match(html, /<span aria-current="page">已借閱<\/span>/)
 })
 
-test('sidebar renders its favicon as an SVG image and marks the current page', async () => {
+test('sidebar renders its embedded SVG favicon and marks the current page', async () => {
   const { default: LibrarySidebar } = await server.ssrLoadModule('/src/components/library-sidebar/library-sidebar.vue')
   const html = await renderToString(createSSRApp(LibrarySidebar, { page: 'all', counts: { all: 3, reserved: 0, borrowed: 0, locations: 0, 'book-wish': 0, purchased: 0 } }))
   assert.match(html, /<svg\b[^>]*viewbox="0 0 48 46"/i)
-  assert.match(html, /<image\b[^>]*href="[^"]*favicon\.svg/)
+  assert.match(html, /<image\b[^>]*href="data:image\/svg\+xml,%3Csvg/)
   assert.doesNotMatch(html, /<li-icon\b/)
   assert.match(html, /aria-current="page"/)
 })
@@ -306,8 +306,14 @@ test('shared feedback, icon buttons and icons render from the common entry point
   assert.match(await render(ChevronDownIcon, {}), /<svg\b/)
   const icon = await render(LiIcon, { name: 'copy', size: 24, label: '複製' })
   assert.match(icon, /<svg\b(?=[^>]*width="24")(?=[^>]*aria-label="複製")(?=[^>]*role="img")/)
-  assert.match(icon, /<use href="[^"]*CopyIcon\.svg[^\"]*#CopyIcon"/)
+  assert.match(icon, /<g>\s*<svg\b[^>]*stroke="currentColor"[^>]*>\s*<rect\b/)
   assert.match(await render(LiIcon, { name: 'trash' }), /aria-hidden="true"/)
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>'
+  const customIcon = await render(LiIcon, { svg, name: 'copy' })
+  const svgData = customIcon.match(/<image href="data:image\/svg\+xml,([^"]+)"/)?.[1]
+  assert.ok(svgData)
+  assert.equal(decodeURIComponent(svgData), svg)
+  assert.doesNotMatch(customIcon, /<rect\b/)
 })
 
 test('shared checkbox follows parent updates and rolls back a change the parent does not accept', async () => {

@@ -1,5 +1,5 @@
 import { LiBreadcrumbs, LiButton } from '../li-components'
-import { computed, defineComponent, watch } from 'vue'
+import { computed, defineComponent, nextTick, useTemplateRef, watch } from 'vue'
 import LibrarySidebar from '../components/library-sidebar/library-sidebar.vue'
 import LibraryStats from '../components/library-stats/library-stats.vue'
 import BookForm from '../components/book-form/book-form.vue'
@@ -28,9 +28,15 @@ export default defineComponent({
     const store = useLibraryStore(!isSharedView, props.userId)
     const catalog = useLibraryCatalog(store, navigation)
     const editor = useLibraryEditor(store, navigation.page)
+    const editorFrame = useTemplateRef<HTMLDivElement>('editorFrame')
     const sharing = useLibrarySharing(store, catalog.filteredBooks, isSharedView)
     const hasLibraryData = computed(() => !!(store.data.value.books.length || store.data.value.locations.length || store.data.value.readingList?.length))
     watch(navigation.page, editor.closeEditor)
+
+    async function scrollToEditor() {
+      await nextTick()
+      editorFrame.value?.scrollIntoView({ block: 'start', behavior: 'instant' })
+    }
 
     async function saveReadingItem(item: ReadingListItem) {
       if (!item.title.trim()) { store.error.value = '請輸入書名。'; return false }
@@ -64,6 +70,6 @@ export default defineComponent({
       emit('sign-out')
     }
 
-    return { isSharedView, ...navigation, ...store, ...catalog, ...editor, ...sharing, hasLibraryData, refreshLibrary, signOut, saveReadingItem, deleteReadingItem }
+    return { isSharedView, ...navigation, ...store, ...catalog, ...editor, ...sharing, hasLibraryData, scrollToEditor, refreshLibrary, signOut, saveReadingItem, deleteReadingItem }
   },
 })

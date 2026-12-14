@@ -109,7 +109,7 @@
       <select
         v-if="page === 'borrowed'"
         v-model="dueFilter"
-        class="min-h-10 max-w-55 min-w-0 rounded-md border border-slate-200 bg-white px-[11px] py-[9px] text-[12px] text-slate-800 [@media(max-width:520px)]:max-w-none [@media(max-width:520px)]:flex-[1_1_120px]"
+        class="min-h-10 max-w-55 min-w-0 rounded-md border border-slate-200 bg-white px-3 py-2 text-xs text-gray-800 [@media(max-width:520px)]:max-w-none [@media(max-width:520px)]:flex-[1_1_120px]"
         aria-label="篩選到期狀態"
       >
         <option value="all">所有到期狀態</option>
@@ -117,9 +117,27 @@
         <option value="soon">三天內到期</option>
       </select>
     </div>
+    <footer
+      class="flex justify-between gap-2.5 px-6 py-4 text-xs [@media(max-width:520px)]:px-4"
+    >
+      <span class="text-gray-800">
+        {{
+          page === "locations" ? filteredLocations.length : filteredBooks.length
+        }}
+        筆顯示結果
+      </span>
+      <button
+        class="text-gray-800 cursor-pointer underline"
+        v-if="page !== 'locations'"
+        :disabled="loading || sharing || !filteredBooks.length || !!fatalError"
+        @click="emit('share')"
+      >
+        {{ sharing ? "產生連結中…" : "分享目前清單" }}
+      </button>
+    </footer>
     <div
       v-if="loading"
-      class="border-y border-slate-100 px-5 pt-[58px] pb-[66px] text-center [@media(max-width:520px)]:px-[15px] [@media(max-width:520px)]:py-10"
+      class="border-y border-gray-100 px-5 pt-14 pb-16 text-center [@media(max-width:520px)]:px-4 [@media(max-width:520px)]:py-10"
       role="status"
     >
       正在讀取圖書資料庫…
@@ -136,19 +154,19 @@
         />
         <div
           v-else
-          class="border-y border-slate-100 px-5 pt-[58px] pb-[66px] text-center [@media(max-width:520px)]:px-[15px] [@media(max-width:520px)]:py-10"
+          class="border-y border-gray-100 px-5 pt-14 pb-16 text-center [@media(max-width:520px)]:px-4 [@media(max-width:520px)]:py-10"
         >
           <span
-            class="mb-3 inline-grid h-[70px] w-[65px] place-items-center rounded-[15px] bg-violet-50 font-[serif] text-[37px] text-violet-400"
+            class="mb-3 inline-grid h-16 w-[65px] place-items-center rounded-xl bg-violet-50 font-[serif] text-4xl text-violet-400"
             aria-hidden="true"
             >⌂</span
           >
           <h3
-            class="my-2.5 text-[16px] font-medium [@media(max-width:520px)]:text-[15px]"
+            class="my-2.5 text-base font-medium [@media(max-width:520px)]:text-[15px]"
           >
             {{ query ? "找不到符合的地點" : "為你的圖書，建立第一個地點" }}
           </h3>
-          <p class="mb-[23px] text-[12px] text-slate-500">
+          <p class="mb-6 text-xs text-slate-500">
             {{
               query
                 ? "試試其他關鍵字。"
@@ -158,9 +176,9 @@
           <li-button
             v-if="!query"
             variant="plain"
-            class="cursor-pointer rounded-[7px] border border-slate-200 bg-white px-[17px] py-2.5 text-[12px] leading-[1.4] whitespace-nowrap text-slate-600 hover:bg-violet-50 disabled:cursor-not-allowed disabled:opacity-50"
+            class="cursor-pointer rounded-md border border-slate-200 bg-white px-4 py-2.5 text-xs leading-[1.4] whitespace-nowrap text-slate-600 hover:bg-violet-50 disabled:cursor-not-allowed disabled:opacity-50"
             @click="emit('add-location')"
-            >＋ 新增館藏地點</li-button
+            >+ 新增館藏地點</li-button
           >
         </div>
       </template>
@@ -228,24 +246,5 @@
         </div>
       </template>
     </template>
-
-    <footer
-      class="flex justify-between gap-2.5 px-6 py-4 text-xs [@media(max-width:520px)]:px-4"
-    >
-      <span class="text-slate-800">
-        {{
-          page === "locations" ? filteredLocations.length : filteredBooks.length
-        }}
-        筆顯示結果
-      </span>
-      <button
-        class="text-slate-800 cursor-pointer"
-        v-if="page !== 'locations'"
-        :disabled="loading || sharing || !filteredBooks.length || !!fatalError"
-        @click="emit('share')"
-      >
-        {{ sharing ? "產生連結中…" : "分享目前清單" }}
-      </button>
-    </footer>
   </section>
 </template>
