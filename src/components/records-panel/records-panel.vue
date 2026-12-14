@@ -18,14 +18,14 @@
                   ? "我的借閱清單"
                   : page === "read"
                     ? "已閱讀清單"
-                  : "我的圖書清單"
+                    : "我的圖書清單"
           }}
           <span class="rounded-sm bg-indigo-50 px-2 text-xs text-indigo-700">{{
             total
           }}</span>
         </h2>
         <p
-          class="mt-1 text-xs text-slate-500 [@media(max-width:520px)]:text-xs"
+          class="mt-1 text-xs text-gray-500 [@media(max-width:520px)]:text-xs"
         >
           {{
             page === "locations"
@@ -160,7 +160,8 @@
             variant="plain"
             class="cursor-pointer rounded-[7px] border border-slate-200 bg-white px-[17px] py-2.5 text-[12px] leading-[1.4] whitespace-nowrap text-slate-600 hover:bg-violet-50 disabled:cursor-not-allowed disabled:opacity-50"
             @click="emit('add-location')"
-            >＋ 新增館藏地點</li-button>
+            >＋ 新增館藏地點</li-button
+          >
         </div>
       </template>
       <template v-else>
@@ -181,32 +182,36 @@
         />
         <div
           v-else
-          class="border-y border-slate-100 px-5 pt-[58px] pb-[66px] text-center [@media(max-width:520px)]:px-[15px] [@media(max-width:520px)]:py-10"
+          class="border-y border-slate-100 px-5 pt-14 pb-16 text-center [@media(max-width:520px)]:px-4 [@media(max-width:520px)]:py-10"
         >
-          <li-icon name="favicon" class="size-16" />
-          <h3
-            class="my-2.5 text-[16px] font-medium [@media(max-width:520px)]:text-[15px]"
-          >
-            {{
-              hasBookFilters
-                ? "沒有符合條件的圖書"
-                : page === "reserved"
-                  ? "下一本想讀的書，從這裡開始"
-                  : page === "borrowed"
-                    ? "目前沒有借閱中的圖書"
-                    : page === "read"
-                      ? "目前沒有已歸還的圖書"
-                    : "把第一本書，放進閱讀清單"
-            }}
-          </h3>
-          <p class="mb-[23px] text-[12px] text-slate-500">
-            {{
-              hasBookFilters
-                ? "調整搜尋或篩選條件，再試一次。"
-                : "新增圖書，記錄館藏地點與閱讀狀態。"
-            }}
-          </p>
+          <div class="flex justify-center">
+            <li-icon name="favicon" class="size-16" />
+            <div class="flex-col">
+              <div class="my-2 text-base font-medium text-left">
+                {{
+                  hasBookFilters
+                    ? "沒有符合條件的圖書"
+                    : page === "reserved"
+                      ? "下一本想讀的書，從這裡開始"
+                      : page === "borrowed"
+                        ? "目前沒有借閱中的圖書"
+                        : page === "read"
+                          ? "目前沒有已歸還的圖書"
+                          : "把第一本書，放進閱讀清單"
+                }}
+              </div>
+              <p class="text-xs text-gray-400 text-left">
+                {{
+                  hasBookFilters
+                    ? "調整搜尋或篩選條件，再試一次。"
+                    : "新增圖書，記錄館藏地點與閱讀狀態。"
+                }}
+              </p>
+            </div>
+          </div>
+
           <li-button
+            class="mt-4"
             variant="primary"
             v-if="!hasBookFilters"
             @click="emit('add-book')"
@@ -223,7 +228,7 @@
         </div>
       </template>
     </template>
-    
+
     <footer
       class="flex justify-between gap-2.5 px-6 py-4 text-xs [@media(max-width:520px)]:px-4"
     >
@@ -233,7 +238,8 @@
         }}
         筆顯示結果
       </span>
-      <button class="text-slate-800 cursor-pointer"
+      <button
+        class="text-slate-800 cursor-pointer"
         v-if="page !== 'locations'"
         :disabled="loading || sharing || !filteredBooks.length || !!fatalError"
         @click="emit('share')"
