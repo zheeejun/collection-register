@@ -61,7 +61,7 @@ test('reading lists survive backup parsing and reject invalid entries', () => {
     { id: 'print', kind: 'purchased', title: '已購紙本書', author: '', notes: '', format: 'print', purchasedOn: '2024-02-29' },
   ] }
   assert.deepEqual(parseLibraryData(JSON.parse(JSON.stringify(data))), data)
-  for (const ebookPlatform of ['hyread', 'kobo', 'readmoo', 'pubu', 'eslite']) {
+  for (const ebookPlatform of ['hyread', 'kobo', 'readmoo', 'pubu', 'eslite','bok']) {
     const withPlatform = { ...empty(), readingList: [{ ...data.readingList[2], ebookPlatform }] }
     assert.deepEqual(parseLibraryData(JSON.parse(JSON.stringify(withPlatform))), withPlatform)
   }

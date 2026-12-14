@@ -10,6 +10,7 @@ export const ebookPlatformLabels = {
   readmoo: 'Readmoo',
   pubu: 'Pubu',
   eslite: 'Eslite 誠品',
+  bok: '博客來',
 } satisfies Record<NonNullable<ReadingListItem['ebookPlatform']>, string>
 
 export function localDate(date = new Date()) {

@@ -40,6 +40,6 @@ export interface ReadingListItem {
   author: string
   notes: string
   format?: 'ebook' | 'print'
-  ebookPlatform?: 'hyread' | 'kobo' | 'readmoo' | 'pubu' | 'eslite'
+  ebookPlatform?: 'hyread' | 'kobo' | 'readmoo' | 'pubu' | 'eslite' | 'bok'
   purchasedOn?: string
 }
