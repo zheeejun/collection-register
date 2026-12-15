@@ -44,7 +44,7 @@ const rows = defineModel<Row[]>({ required: true })
             <DragHandleIcon />
           </li-button>
 
-          <div class="font-mono text-xs leading-[1.2] text-indigo-700 dark:text-indigo-300 tabular-nums max-[720px]:[grid-area:i]">{{ String(index + 1).padStart(2, '0') }}</div>
+          <div class="font-mono text-xs leading-[1.2] text-indigo-700 dark:text-indigo-300 tabular-nums max-180:[grid-area:i]">{{ String(index + 1).padStart(2, '0') }}</div>
 
           <div class="block min-w-0 max-180:[grid-area:t]">
             <label class="mb-1 hidden text-xs tracking-[0.04em] text-indigo-700 dark:text-indigo-300 max-[720px]:block" :for="`title-${row.id}`">書名</label>

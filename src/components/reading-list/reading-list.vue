@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { ebookPlatformLabels } from '../../library'
 import type { ReadingListItem } from '../../library'
 import { LiButton, LiForm, LiFormField, LiInput, LiSelect, LiTextarea } from '../../li-components'
@@ -24,6 +24,8 @@ type ReadingListDraft = Omit<ReadingListItem, 'ebookPlatform' | 'ownership'> & {
 const draft = ref<ReadingListDraft | null>(null)
 const title = props.kind === 'wish' ? '書籍願望清單' : '已購書籍'
 const formats = { ebook: '電子書', print: '紙本書' } as const
+const formatFilter = ref<'all' | 'ebook' | 'print'>('all')
+const filteredItems = computed(() => formatFilter.value === 'all' ? props.items : props.items.filter(item => item.format === formatFilter.value))
 watch(() => props.initialItem, item => { if (item) edit({ ...item, id: '', kind: 'purchased' }) }, { immediate: true })
 
 function edit(item?: ReadingListItem) {
@@ -99,13 +101,22 @@ function selectDestination(item: ReadingListItem, event: Event) {
       <h2 class="text-base font-semibold text-gray-800">{{ title }} <span class="text-sm text-gray-500">{{ items.length }}</span></h2>
       <LiButton variant="primary" :disabled="disabled || saving" @click="edit()">新增書籍</LiButton>
     </div>
+    <label class="mt-4 flex items-center gap-2 text-sm text-gray-600">
+      書籍格式
+      <select v-model="formatFilter" class="rounded-md border border-gray-300 bg-white px-2 py-1">
+        <option value="all">全部</option>
+        <option value="ebook">電子書</option>
+        <option value="print">紙本書</option>
+      </select>
+    </label>
     <p v-if="!items.length" class="mt-6 text-sm text-gray-500">目前沒有書籍，新增一本開始記錄。</p>
+    <p v-else-if="!filteredItems.length" class="mt-6 text-sm text-gray-500">沒有符合篩選條件的書籍。</p>
 
     <ul v-else class="mt-4 divide-y divide-gray-200">
-      <li v-for="item in items" :key="item.id" class="flex flex-wrap items-start justify-between gap-3 py-4">
+      <li v-for="item in filteredItems" :key="item.id" class="flex flex-wrap items-start justify-between gap-3 py-4">
         <div class="min-w-0">
           <h5 class="font-medium text-gray-800">{{ item.title }}</h5>
-          <p v-if="kind === 'purchased' && item.format" class="mt-1 text-sm text-gray-500">
+          <p v-if="item.format" class="mt-1 text-sm text-gray-500">
             {{ formats[item.format] }}<template v-if="item.ebookPlatform"> · {{ ebookPlatformLabels[item.ebookPlatform] }}</template>
           </p>
           <p v-if="kind === 'purchased' && item.purchasedOn" class="mt-1 text-sm text-gray-500">
