@@ -25,7 +25,7 @@ const rows = defineModel<Row[]>({ required: true })
 <template>
   <div class="[--cols:32px_44px_minmax(0,1.15fr)_minmax(0,1fr)_minmax(140px,190px)_84px] space-y-4">
     <p class="text-xs text-indigo-700 dark:text-indigo-300">拖曳左側握把可調整順序，握把上按 ↑ ↓ 鍵也可以移動。資料會自動存在這個瀏覽器。</p>
-    <div class="grid grid-cols-(--cols) items-center gap-2.5 px-[13px] pb-1.5 text-xs tracking-[0.08em] text-indigo-700 dark:text-indigo-300 max-[720px]:hidden" aria-hidden="true">
+    <div class="grid grid-cols-(--cols) items-center gap-2.5 px-3 pb-1.5 text-xs tracking-[0.08em] text-indigo-700 dark:text-indigo-300 max-[720px]:hidden" aria-hidden="true">
       <span /><span>#</span><span>書名</span><span>館藏地點</span><span>序號</span><span />
     </div>
 
@@ -44,9 +44,9 @@ const rows = defineModel<Row[]>({ required: true })
             <DragHandleIcon />
           </li-button>
 
-          <div class="font-mono text-[13px] leading-[1.2] text-indigo-700 dark:text-indigo-300 tabular-nums max-[720px]:[grid-area:i]">{{ String(index + 1).padStart(2, '0') }}</div>
+          <div class="font-mono text-xs leading-[1.2] text-indigo-700 dark:text-indigo-300 tabular-nums max-[720px]:[grid-area:i]">{{ String(index + 1).padStart(2, '0') }}</div>
 
-          <div class="block min-w-0 max-[720px]:[grid-area:t]">
+          <div class="block min-w-0 max-180:[grid-area:t]">
             <label class="mb-1 hidden text-xs tracking-[0.04em] text-indigo-700 dark:text-indigo-300 max-[720px]:block" :for="`title-${row.id}`">書名</label>
             <LiInput
               :id="`title-${row.id}`"
@@ -59,8 +59,8 @@ const rows = defineModel<Row[]>({ required: true })
             />
           </div>
 
-          <div class="block min-w-0 max-[720px]:[grid-area:l]">
-            <label class="mb-1 hidden text-xs text-indigo-700 dark:text-indigo-300 max-[720px]:block" :for="`loc-${row.id}`">館藏地點</label>
+          <div class="block min-w-0 max-180:[grid-area:l]">
+            <label class="mb-1 hidden text-xs text-indigo-700 dark:text-indigo-300 max-180:block" :for="`loc-${row.id}`">館藏地點</label>
             <LocationInput
               v-model="row.loc"
               :input-id="`loc-${row.id}`"
@@ -73,8 +73,8 @@ const rows = defineModel<Row[]>({ required: true })
             />
           </div>
 
-          <div class="block min-w-0 max-[720px]:[grid-area:s]">
-            <label class="mb-1 hidden text-xs text-indigo-700 dark:text-indigo-300 max-[720px]:block" :for="`sn-${row.id}`">序號</label>
+          <div class="block min-w-0 max-180:[grid-area:s]">
+            <label class="mb-1 hidden text-xs text-indigo-700 dark:text-indigo-300 max-180:block" :for="`sn-${row.id}`">序號</label>
             <LiInput
               :id="`sn-${row.id}`"
               class="border-indigo-200! bg-indigo-50! font-medium! tracking-[0.04em] focus:border-indigo-700! dark:border-indigo-800! dark:bg-indigo-950! dark:focus:border-indigo-400!"
@@ -88,7 +88,7 @@ const rows = defineModel<Row[]>({ required: true })
             />
           </div>
 
-          <div class="flex gap-0.5 max-[720px]:[grid-area:a]">
+          <div class="flex gap-0.5 max-180:[grid-area:a]">
             <LiIconButton :aria-label="`複製第 ${index + 1} 列`" title="複製這一列" @click="emit('dup', index)">
               <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                 <rect x="7" y="7" width="9" height="9" rx="1.5" />

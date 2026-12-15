@@ -275,6 +275,22 @@ test('shared controls forward native form attributes and render through their pu
   assert.match(html, /<button type="submit"[^>]*disabled/)
 })
 
+test('button combines severity and appearance while retaining native attributes', async () => {
+  const { LiButton } = await server.ssrLoadModule('/src/li-components/index.ts')
+  const render = props => renderToString(createSSRApp({ render: () => h(LiButton, props, { default: () => 'Save' }) }))
+  const outlined = await render({ variant: 'success', appearance: 'outlined', rounded: true, raised: true, disabled: true })
+  assert.match(outlined, /border-green-300/)
+  assert.match(outlined, /rounded-full/)
+  assert.match(outlined, /shadow-md/)
+  assert.match(outlined, /\sdisabled/)
+  const text = await render({ variant: 'danger', appearance: 'text', iconOnly: true, 'aria-label': 'Delete' })
+  assert.match(text, /text-red-600/)
+  assert.match(text, /aspect-square/)
+  assert.match(text, /aria-label="Delete"/)
+  assert.match(await render({ variant: 'primary' }), /bg-indigo-600/)
+  assert.doesNotMatch(await render({ variant: 'plain' }), /inline-flex/)
+})
+
 test('breadcrumbs render the current page and hide separators from assistive technology', async () => {
   const { LiBreadcrumbs } = await server.ssrLoadModule('/src/li-components/index.ts')
   const html = await renderToString(createSSRApp(LiBreadcrumbs, { items: ['個人閱讀管理', '已借閱'] }))

@@ -12,19 +12,26 @@ const props = defineProps<{
   saveItem: (item: ReadingListItem) => Promise<boolean>
   deleteItem: (item: ReadingListItem) => Promise<boolean>
 }>()
+
 type ReadingListDraft = Omit<ReadingListItem, 'ebookPlatform'> & {
+  // 表單的「未指定」選項使用空字串，儲存資料則不包含空的平台值。
   ebookPlatform?: ReadingListItem['ebookPlatform'] | ''
 }
 
 const draft = ref<ReadingListDraft | null>(null)
 const title = props.kind === 'wish' ? '書籍願望清單' : '已購書籍'
 const formats = { ebook: '電子書', print: '紙本書' } as const
+
 function edit(item?: ReadingListItem) {
+  // 複製既有項目，避免尚未儲存的修改直接影響清單。
   draft.value = item ? { ...item } : { id: '', kind: props.kind, title: '', author: '', notes: '' }
 }
+
 async function save() {
   if (!draft.value) return
+
   const { ebookPlatform, purchasedOn, ...item } = draft.value
+  // 只保留適用於書籍格式和清單種類的選填欄位。
   const savedItem: ReadingListItem = {
     ...item,
     ...(item.format === 'ebook' && ebookPlatform ? { ebookPlatform } : {}),
@@ -32,18 +39,35 @@ async function save() {
   }
   if (await props.saveItem(savedItem)) draft.value = null
 }
+
 async function remove(item: ReadingListItem) {
-  if (window.confirm(`確定刪除「${item.title}」？`) && await props.deleteItem(item) && draft.value?.id === item.id) draft.value = null
+  if (!window.confirm(`確定刪除「${item.title}」？`)) return
+  if (await props.deleteItem(item) && draft.value?.id === item.id) draft.value = null
 }
+
 function findInLibrary(item: ReadingListItem) {
+  // 透過網址參數切換至全部圖書，並以書名搜尋館藏。
   window.location.hash = `all?${new URLSearchParams({ search: item.title })}`
 }
 </script>
 
 <template>
-  <LiForm v-if="draft" :title="draft.id ? '編輯書籍' : '新增書籍'" label="書籍資料" submit-label="儲存" :saving="saving" :submit-disabled="disabled" @submit="save" @cancel="draft = null">
-    <LiFormField label="書名" required><LiInput v-model="draft.title" required maxlength="300" /></LiFormField>
-    <LiFormField label="作者"><LiInput v-model="draft.author" maxlength="300" /></LiFormField>
+  <LiForm
+    v-if="draft"
+    :title="draft.id ? '編輯書籍' : '新增書籍'"
+    label="書籍資料"
+    submit-label="儲存"
+    :saving="saving"
+    :submit-disabled="disabled"
+    @submit="save"
+    @cancel="draft = null"
+  >
+    <LiFormField label="書名" required>
+      <LiInput v-model="draft.title" required maxlength="300" />
+    </LiFormField>
+    <LiFormField label="作者">
+      <LiInput v-model="draft.author" maxlength="300" />
+    </LiFormField>
     <LiFormField v-if="kind === 'purchased'" label="書籍格式" required>
       <LiSelect v-model="draft.format" required>
         <option value="" disabled>請選擇書籍格式</option>
@@ -59,7 +83,9 @@ function findInLibrary(item: ReadingListItem) {
     <LiFormField v-if="kind === 'purchased'" label="購買日期">
       <LiInput v-model="draft.purchasedOn" type="date" max="9999-12-31" />
     </LiFormField>
-    <LiFormField label="備註" class="full-width"><LiTextarea v-model="draft.notes" maxlength="2000" rows="2" /></LiFormField>
+    <LiFormField label="備註" class="full-width">
+      <LiTextarea v-model="draft.notes" maxlength="2000" rows="2" />
+    </LiFormField>
   </LiForm>
   <section class="rounded-xl border border-gray-200 bg-white p-6" :aria-label="title">
     <div class="flex items-center justify-between gap-3">
