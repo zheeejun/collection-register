@@ -186,8 +186,8 @@
           :initial="bookForm"
           :locations="data.locations"
           :saving="saving"
-          @submit="submitBook"
-          @cancel="closeEditor"
+          @submit="submitTransferredBook"
+          @cancel="closeEditor(); cancelTransfer()"
         />
         <LocationForm
           v-else-if="editor === 'location'"
@@ -218,6 +218,9 @@
         :disabled="loading || !!fatalError || conflict"
         :save-item="saveReadingItem"
         :delete-item="deleteReadingItem"
+        :initial-item="readingDraft"
+        @transfer="transferReadingItem"
+        @cancel-transfer="cancelTransfer"
       />
       <RecordsPanel
         v-else

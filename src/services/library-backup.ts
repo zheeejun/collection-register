@@ -36,13 +36,15 @@ export function parseLibraryData(value: unknown): LibraryData {
   const readingList = readingListSource === undefined ? undefined : rows<ReadingListItem>(
     readingListSource, ['id', 'kind', 'title', 'author', 'notes'],
   ).map((item, index): ReadingListItem => {
-    const { format, ebookPlatform, purchasedOn } = readingListSource[index] as Record<string, unknown>
+    const { format, ebookPlatform, purchasedOn, ownership } = readingListSource[index] as Record<string, unknown>
+    if (ownership !== undefined && ownership !== 'library' && ownership !== 'purchased') return fail()
     if (!['wish', 'purchased'].includes(item.kind) || !item.title.trim()) return fail()
     if (format !== undefined && (item.kind !== 'purchased' || (format !== 'ebook' && format !== 'print'))) return fail()
     if (ebookPlatform !== undefined && (format !== 'ebook' || typeof ebookPlatform !== 'string' || !Object.hasOwn(ebookPlatformLabels, ebookPlatform))) return fail()
     if (purchasedOn !== undefined && (item.kind !== 'purchased' || typeof purchasedOn !== 'string' || !addLoanDays(purchasedOn, 0))) return fail()
     return {
       ...item,
+      ...(ownership === undefined ? {} : { ownership }),
       ...(format === undefined ? {} : { format }),
       ...(ebookPlatform === undefined ? {} : { ebookPlatform: ebookPlatform as ReadingListItem['ebookPlatform'] }),
       ...(purchasedOn === undefined ? {} : { purchasedOn }),

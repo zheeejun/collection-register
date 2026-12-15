@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import { ebookPlatformLabels } from '../../library'
 import type { ReadingListItem } from '../../library'
 import { LiButton, LiForm, LiFormField, LiInput, LiSelect, LiTextarea } from '../../li-components'
@@ -11,29 +11,35 @@ const props = defineProps<{
   disabled: boolean
   saveItem: (item: ReadingListItem) => Promise<boolean>
   deleteItem: (item: ReadingListItem) => Promise<boolean>
+  initialItem?: ReadingListItem | null
 }>()
+const emit = defineEmits<{ transfer: [item: ReadingListItem, destination: 'library' | 'purchased']; cancelTransfer: [] }>()
 
-type ReadingListDraft = Omit<ReadingListItem, 'ebookPlatform'> & {
+type ReadingListDraft = Omit<ReadingListItem, 'ebookPlatform' | 'ownership'> & {
   // 表單的「未指定」選項使用空字串，儲存資料則不包含空的平台值。
   ebookPlatform?: ReadingListItem['ebookPlatform'] | ''
+  ownership?: ReadingListItem['ownership'] | ''
 }
 
 const draft = ref<ReadingListDraft | null>(null)
 const title = props.kind === 'wish' ? '書籍願望清單' : '已購書籍'
 const formats = { ebook: '電子書', print: '紙本書' } as const
+watch(() => props.initialItem, item => { if (item) edit({ ...item, id: '', kind: 'purchased' }) }, { immediate: true })
 
 function edit(item?: ReadingListItem) {
+  emit('cancelTransfer')
   // 複製既有項目，避免尚未儲存的修改直接影響清單。
-  draft.value = item ? { ...item } : { id: '', kind: props.kind, title: '', author: '', notes: '' }
+  draft.value = item ? { ...item, ownership: item.ownership ?? '' } : { id: '', kind: props.kind, title: '', author: '', notes: '', ownership: '' }
 }
 
 async function save() {
   if (!draft.value) return
 
-  const { ebookPlatform, purchasedOn, ...item } = draft.value
+  const { ebookPlatform, purchasedOn, ownership, ...item } = draft.value
   // 只保留適用於書籍格式和清單種類的選填欄位。
   const savedItem: ReadingListItem = {
     ...item,
+    ...(ownership ? { ownership } : {}),
     ...(item.format === 'ebook' && ebookPlatform ? { ebookPlatform } : {}),
     ...(item.kind === 'purchased' && purchasedOn ? { purchasedOn } : {}),
   }
@@ -45,9 +51,10 @@ async function remove(item: ReadingListItem) {
   if (await props.deleteItem(item) && draft.value?.id === item.id) draft.value = null
 }
 
-function findInLibrary(item: ReadingListItem) {
-  // 透過網址參數切換至全部圖書，並以書名搜尋館藏。
-  window.location.hash = `all?${new URLSearchParams({ search: item.title })}`
+function selectDestination(item: ReadingListItem, event: Event) {
+  const select = event.target as HTMLSelectElement
+  if (select.value === 'library' || select.value === 'purchased') emit('transfer', item, select.value)
+  select.value = ''
 }
 </script>
 
@@ -60,7 +67,7 @@ function findInLibrary(item: ReadingListItem) {
     :saving="saving"
     :submit-disabled="disabled"
     @submit="save"
-    @cancel="draft = null"
+    @cancel="draft = null; emit('cancelTransfer')"
   >
     <LiFormField label="書名" required>
       <LiInput v-model="draft.title" required maxlength="300" />
@@ -105,12 +112,17 @@ function findInLibrary(item: ReadingListItem) {
             購買日期 <time :datetime="item.purchasedOn">{{ item.purchasedOn }}</time>
           </p>
           <p v-if="item.author" class="mt-1 text-sm text-gray-500">{{ item.author }}</p>
+          <p v-if="item.ownership" class="mt-1 text-sm text-gray-500">{{ item.ownership === 'library' ? '有館藏' : '已購買' }}</p>
           <p v-if="item.notes" class="mt-1 whitespace-pre-wrap text-sm text-gray-500">{{ item.notes }}</p>
         </div>
         <div class="flex gap-2">
-          <LiButton :disabled="disabled || saving" @click="edit(item)" size="sm">編輯</LiButton>
-          <LiButton :disabled="disabled || saving" @click="findInLibrary(item)" size="sm">有館藏</LiButton>
-          <LiButton :disabled="disabled || saving" @click="remove(item)" size="sm">刪除</LiButton>
+          <LiButton :disabled="disabled || saving" @click="edit(item)" appearance="outlined" variant="primary" size="sm">編輯</LiButton>
+          <select class="rounded-md border border-gray-300 bg-white px-2 text-xs" :disabled="disabled || saving" :aria-label="`選擇「${item.title}」的目的地`" @change="selectDestination(item, $event)">
+            <option value="">選擇清單</option>
+            <option value="library">有館藏</option>
+            <option value="purchased">已購買</option>
+          </select>
+          <LiButton :disabled="disabled || saving" @click="remove(item)" appearance="outlined" variant="danger" size="sm">刪除</LiButton>
         </div>
       </li>
     </ul>

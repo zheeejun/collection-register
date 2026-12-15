@@ -39,6 +39,7 @@ export interface ReadingListItem {
   title: string
   author: string
   notes: string
+  ownership?: 'library' | 'purchased'
   format?: 'ebook' | 'print'
   ebookPlatform?: 'hyread' | 'kobo' | 'readmoo' | 'pubu' | 'eslite' | 'bok'
   purchasedOn?: string

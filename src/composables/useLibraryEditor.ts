@@ -97,7 +97,8 @@ export function useLibraryEditor(store: LibraryStore, page: Ref<Page>) {
     const index = next.books.findIndex(item => item.id === book.id)
     if (index < 0) next.books.unshift(book)
     else next.books[index] = book
-    if (await commit(next, '圖書資料已儲存')) closeEditor()
+    if (await commit(next, '圖書資料已儲存')) { closeEditor(); return true }
+    return false
   }
   async function submitPlace(form: LibraryLocation) {
     const name = form.name.trim()

@@ -1,5 +1,5 @@
 import { LiBreadcrumbs, LiButton } from '../li-components'
-import { computed, defineComponent, nextTick, useTemplateRef, watch } from 'vue'
+import { computed, defineComponent, nextTick, ref, useTemplateRef, watch } from 'vue'
 import LibrarySidebar from '../components/library-sidebar/library-sidebar.vue'
 import LibraryStats from '../components/library-stats/library-stats.vue'
 import BookForm from '../components/book-form/book-form.vue'
@@ -29,13 +29,51 @@ export default defineComponent({
     const catalog = useLibraryCatalog(store, navigation)
     const editor = useLibraryEditor(store, navigation.page)
     const editorFrame = useTemplateRef<HTMLDivElement>('editorFrame')
+    const readingDraft = ref<ReadingListItem | null>(null)
+    const transferSource = ref<ReadingListItem | null>(null)
     const sharing = useLibrarySharing(store, catalog.filteredBooks, isSharedView)
     const hasLibraryData = computed(() => !!(store.data.value.books.length || store.data.value.locations.length || store.data.value.readingList?.length))
-    watch(navigation.page, editor.closeEditor)
+    watch(navigation.page, () => { editor.closeEditor(); readingDraft.value = null; transferSource.value = null })
 
     async function scrollToEditor() {
       await nextTick()
       editorFrame.value?.scrollIntoView({ block: 'start', behavior: 'instant' })
+    }
+
+    async function transferReadingItem(item: ReadingListItem, destination: 'library' | 'purchased') {
+      const target = destination === 'library' ? 'all' : 'purchased'
+      readingDraft.value = null
+      if (navigation.page.value !== target) {
+        await new Promise<void>(resolve => {
+          window.addEventListener('hashchange', () => resolve(), { once: true })
+          window.location.hash = target
+        })
+        await nextTick()
+      }
+      if (destination === 'library') {
+        editor.editBook()
+        Object.assign(editor.bookForm, { title: item.title, author: item.author, notes: item.notes })
+        await scrollToEditor()
+      } else {
+        readingDraft.value = { ...item }
+        await nextTick()
+        window.scrollTo({ top: 0, behavior: 'smooth' })
+      }
+      transferSource.value = item.kind === 'wish' ? item : null
+    }
+
+    async function confirmRemoveWish() {
+      const source = transferSource.value
+      transferSource.value = null
+      if (source && window.confirm(`已儲存至目標清單。是否刪除願望清單中的「${source.title}」？`)) {
+        await deleteReadingItem(source)
+      }
+    }
+
+    function cancelTransfer() { transferSource.value = null }
+
+    async function submitTransferredBook(form: Parameters<typeof editor.submitBook>[0]) {
+      if (await editor.submitBook(form)) await confirmRemoveWish()
     }
 
     async function saveReadingItem(item: ReadingListItem) {
@@ -47,7 +85,9 @@ export default defineComponent({
       if (index < 0) list.unshift(saved)
       else list[index] = saved
       next.readingList = list
-      return store.commit(next, '書籍資料已儲存')
+      const savedSuccessfully = await store.commit(next, '書籍資料已儲存')
+      if (savedSuccessfully && item.kind === 'purchased' && !item.id) await confirmRemoveWish()
+      return savedSuccessfully
     }
 
     async function deleteReadingItem(item: ReadingListItem) {
@@ -70,6 +110,6 @@ export default defineComponent({
       emit('sign-out')
     }
 
-    return { isSharedView, ...navigation, ...store, ...catalog, ...editor, ...sharing, hasLibraryData, scrollToEditor, refreshLibrary, signOut, saveReadingItem, deleteReadingItem }
+    return { isSharedView, ...navigation, ...store, ...catalog, ...editor, ...sharing, hasLibraryData, scrollToEditor, refreshLibrary, signOut, saveReadingItem, deleteReadingItem, readingDraft, transferReadingItem, submitTransferredBook, cancelTransfer }
   },
 })
