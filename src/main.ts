@@ -4,4 +4,4 @@ import './styles/main.css'
 import App from './App.vue'
 import DevKit from './dev-kit.vue'
 
-createApp(window.location.pathname.replace(/\/+$/, '') === '/dev' ? DevKit : App).mount('#app')
+createApp(window.location.pathname.replace(/\/+$/, '').endsWith('/dev') ? DevKit : App).mount('#app')
