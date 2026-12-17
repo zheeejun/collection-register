@@ -101,14 +101,14 @@ function selectDestination(item: ReadingListItem, event: Event) {
       <h2 class="text-base font-semibold text-gray-800">{{ title }} <span class="text-sm text-gray-500">{{ items.length }}</span></h2>
       <LiButton variant="primary" :disabled="disabled || saving" @click="edit()">新增書籍</LiButton>
     </div>
-    <label class="mt-4 flex items-center gap-2 text-sm text-gray-600">
+    <div class="mt-4 flex items-center gap-2 text-sm text-gray-600">
       書籍格式
-      <select v-model="formatFilter" class="rounded-md border border-gray-300 bg-white px-2 py-1">
+      <LiSelect v-model="formatFilter" aria-label="書籍格式">
         <option value="all">全部</option>
         <option value="ebook">電子書</option>
         <option value="print">紙本書</option>
-      </select>
-    </label>
+      </LiSelect>
+    </div>
     <p v-if="!items.length" class="mt-6 text-sm text-gray-500">目前沒有書籍，新增一本開始記錄。</p>
     <p v-else-if="!filteredItems.length" class="mt-6 text-sm text-gray-500">沒有符合篩選條件的書籍。</p>
 
@@ -128,11 +128,11 @@ function selectDestination(item: ReadingListItem, event: Event) {
         </div>
         <div class="flex gap-2">
           <LiButton :disabled="disabled || saving" @click="edit(item)" appearance="outlined" variant="primary" size="sm">編輯</LiButton>
-          <select class="rounded-md border border-gray-300 bg-white px-2 text-xs" :disabled="disabled || saving" :aria-label="`選擇「${item.title}」的目的地`" @change="selectDestination(item, $event)">
+          <LiSelect :disabled="disabled || saving" :aria-label="`選擇「${item.title}」的目的地`" @change="selectDestination(item, $event)">
             <option value="">選擇清單</option>
             <option value="library">有館藏</option>
             <option value="purchased">已購買</option>
-          </select>
+          </LiSelect>
           <LiButton :disabled="disabled || saving" @click="remove(item)" appearance="outlined" variant="danger" size="sm">刪除</LiButton>
         </div>
       </li>

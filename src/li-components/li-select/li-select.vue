@@ -25,7 +25,7 @@ const model = computed({
     <select
       v-bind="$attrs"
       v-model="model"
-      class="peer block min-h-10 w-full min-w-0 cursor-pointer text-sm appearance-none rounded-md border border-gray-300 bg-white px-2 py-2 hover:border-indigo-400 disabled:cursor-not-allowed disabled:opacity-50 forced-colors:appearance-auto forced-colors:pe-1"
+      class="peer block min-h-10 w-full min-w-0 cursor-pointer text-sm appearance-none rounded-md border border-gray-400 bg-white px-2 py-2 hover:border-indigo-400 disabled:cursor-not-allowed disabled:opacity-50 forced-colors:appearance-auto forced-colors:pe-1"
       :class="model === '' ? 'text-gray-400' : 'text-gray-600'"
     >
       <!-- Vue 會展開 template，讓呼叫端傳入的 option 或 optgroup 直接放在 select 內。 -->
