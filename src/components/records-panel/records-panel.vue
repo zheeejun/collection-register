@@ -68,11 +68,11 @@
           v-model="query"
           class="ps-9"
           type="search"
-          :aria-label="page === 'locations' ? '搜尋館藏地點' : '搜尋圖書'"
+          :aria-label="page === 'locations' ? '搜尋館藏地點' : '搜尋所有清單的圖書'"
           :placeholder="
             page === 'locations'
-              ? '搜尋地點、地址或書架…'
-              : '搜尋書名、作者或索書號…'
+              ? '搜尋地點或所有圖書…'
+              : '搜尋所有清單的書名、作者或索書號…'
           "
         />
       </label>
@@ -121,9 +121,7 @@
       class="flex justify-between gap-2.5 px-6 py-4 text-xs [@media(max-width:520px)]:px-4"
     >
       <span class="text-gray-800">
-        {{
-          page === "locations" ? filteredLocations.length : filteredBooks.length
-        }}
+        {{ resultCount }}
         筆顯示結果
       </span>
       <button
@@ -153,7 +151,7 @@
           @delete="emit('delete-location', $event)"
         />
         <div
-          v-else
+          v-else-if="!showBooks && !matchedReadingItems.length"
           class="border-y border-gray-100 px-5 pt-14 pb-16 text-center [@media(max-width:520px)]:px-4 [@media(max-width:520px)]:py-10"
         >
           <span
@@ -182,24 +180,23 @@
           >
         </div>
       </template>
-      <template v-else>
-        <BookTable
-          v-if="filteredBooks.length"
-          :books="filteredBooks"
-          :locations="allLocations"
-          :page="page"
-          :today="today"
-          :saving="saving"
-          @borrow="emit('borrow', $event)"
-          @return="emit('return', $event)"
-          @renew="emit('renew', $event)"
-          @review="emit('review', $event)"
-          @reservation="emit('reservation', $event)"
-          @edit="emit('edit-book', $event)"
-          @delete="emit('delete-book', $event)"
-        />
+      <BookTable
+        v-if="showBooks"
+        :books="filteredBooks"
+        :locations="allLocations"
+        :page="listPage"
+        :today="today"
+        :saving="saving"
+        @borrow="emit('borrow', $event)"
+        @return="emit('return', $event)"
+        @renew="emit('renew', $event)"
+        @review="emit('review', $event)"
+        @reservation="emit('reservation', $event)"
+        @edit="emit('edit-book', $event)"
+        @delete="emit('delete-book', $event)"
+      />
+      <template v-else-if="page !== 'locations' && !matchedReadingItems.length">
         <div
-          v-else
           class="border-y border-slate-100 px-5 pt-14 pb-16 text-center [@media(max-width:520px)]:px-4 [@media(max-width:520px)]:py-10"
         >
           <div class="flex justify-center">
@@ -245,6 +242,27 @@
           </li-button>
         </div>
       </template>
+      <ul
+        v-if="matchedReadingItems.length"
+        class="divide-y divide-gray-100 border-t border-gray-100 px-6"
+        aria-label="願望清單與已購書籍的搜尋結果"
+      >
+        <li
+          v-for="item in matchedReadingItems"
+          :key="item.id"
+          class="flex items-center justify-between gap-3 py-4"
+        >
+          <div class="min-w-0 wrap-anywhere">
+            <strong class="text-sm font-semibold text-gray-800">{{ item.title }}</strong>
+            <p class="mt-1 text-xs text-gray-500">{{ item.author || "未填寫作者" }}</p>
+            <p v-if="item.notes" class="mt-1 text-xs whitespace-pre-wrap text-gray-500">{{ item.notes }}</p>
+          </div>
+          <a
+            class="shrink-0 text-xs text-indigo-700 underline"
+            :href="item.kind === 'wish' ? '#book-wish' : '#purchased'"
+          >{{ item.kind === "wish" ? "書籍願望清單" : "已購書籍" }}</a>
+        </li>
+      </ul>
     </template>
   </section>
 </template>

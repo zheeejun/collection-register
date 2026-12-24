@@ -4,7 +4,7 @@ import type { PropType } from 'vue'
 import BookTable from '../book-table/book-table.vue'
 import LocationList from '../location-list/location-list.vue'
 import { pages } from '../../app/app.navigation'
-import type { Book, LibraryLocation } from '../../library'
+import type { Book, LibraryLocation, ReadingListItem } from '../../library'
 import { normalizeBorrower } from '../../library'
 import type { RecordsPanelProps } from './records-panel.interface'
 import '../../styles/main.css'
@@ -14,6 +14,8 @@ export default defineComponent({
   components: { LiButton, LiIcon, LiInput, LiSelect, BookTable, LocationList },
   props: {
     page: { type: String as PropType<RecordsPanelProps['page']>, required: true },
+    listPage: { type: String as PropType<RecordsPanelProps['listPage']>, required: true },
+    matchedReadingItems: { type: Array as PropType<ReadingListItem[]>, required: true },
     filteredBooks: { type: Array as PropType<Book[]>, required: true },
     filteredLocations: { type: Array as PropType<LibraryLocation[]>, required: true },
     allBooks: { type: Array as PropType<Book[]>, required: true },
@@ -55,6 +57,11 @@ export default defineComponent({
     const hasBookFilters = computed(() => Boolean(
       props.query || props.locationFilter || props.borrowerFilter || props.dueFilter !== 'all',
     ))
-    return { emit, currentPage, query, locationFilter, borrowerFilter, dueFilter, borrowers, hasBookFilters }
+    // 地點頁只在搜尋時列出圖書。
+    const showBooks = computed(() => props.filteredBooks.length > 0 && (props.page !== 'locations' || !!props.query.trim()))
+    const resultCount = computed(() => props.matchedReadingItems.length
+      + (showBooks.value ? props.filteredBooks.length : 0)
+      + (props.page === 'locations' ? props.filteredLocations.length : 0))
+    return { emit, showBooks, resultCount, currentPage, query, locationFilter, borrowerFilter, dueFilter, borrowers, hasBookFilters }
   },
 })

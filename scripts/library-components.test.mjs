@@ -51,6 +51,26 @@ test('catalog combines page, location, borrower, search, and due filters without
   assert.deepEqual(store.data.value.books.map(item => item.id), ['book-1', 'late', 'soon'])
 })
 
+test('keyword search covers every list from any page', () => {
+  const store = fixture()
+  store.data.value.books = ['reserved', 'borrowed', 'available', 'returned'].map(status => ({ ...book, id: status, status }))
+  store.data.value.readingList = ['wish', 'purchased'].map(kind => ({ id: kind, kind, title: '閱讀測試', author: '', notes: '' }))
+  const navigation = { page: ref('all'), query: ref('閱讀'), locationFilter: ref(''), borrowerFilter: ref(''), dueFilter: ref('all') }
+  const catalog = useLibraryCatalog(store, navigation)
+  for (const page of ['all', 'reserved', 'borrowed', 'available', 'read', 'locations']) {
+    navigation.page.value = page
+    assert.equal(catalog.filteredBooks.value.length, 4, page)
+    assert.deepEqual(catalog.matchedReadingItems.value.map(item => item.id), ['wish', 'purchased'], page)
+  }
+  navigation.locationFilter.value = 'main'
+  assert.equal(catalog.matchedReadingItems.value.length, 0)
+  navigation.locationFilter.value = ''
+  navigation.query.value = ' '
+  navigation.page.value = 'reserved'
+  assert.deepEqual(catalog.filteredBooks.value.map(item => item.id), ['reserved'])
+  assert.equal(catalog.matchedReadingItems.value.length, 0)
+})
+
 test('Jessie borrower filter includes legacy aliases without changing saved records', () => {
   const store = fixture()
   store.data.value.books = ['Jessie', 'Yang'].map((author, index) => ({ ...book, id: String(index), author }))

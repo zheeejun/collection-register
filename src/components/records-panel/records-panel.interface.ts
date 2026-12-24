@@ -1,9 +1,11 @@
-import type { Book, LibraryLocation } from '../../library'
+import type { Book, LibraryLocation, ReadingListItem } from '../../library'
 import type { Page } from '../../app/app.interface'
 
 export interface RecordsPanelProps {
   page: Page
+  listPage: Page
   filteredBooks: Book[]
+  matchedReadingItems: ReadingListItem[]
   filteredLocations: LibraryLocation[]
   allBooks: Book[]
   allLocations: LibraryLocation[]
