@@ -34,22 +34,38 @@
           }}
         </p>
       </div>
-      <li-button
-        variant="primary"
-        :disabled="loading || saving || !!fatalError"
-        @click="page === 'locations' ? emit('add-location') : emit('add-book')"
+      <div
+        class="flex justify-between gap-4 px-6 py-4 text-xs [@media(max-width:520px)]:px-4"
       >
-        ＋
-        {{
-          page === "locations"
-            ? "新增地點"
-            : page === "reserved"
-              ? "新增預約"
-              : page === "borrowed"
-                ? "新增借書"
-                : "新增圖書"
-        }}
-      </li-button>
+        <button
+          class="text-gray-800 cursor-pointer underline"
+          v-if="page !== 'locations'"
+          :disabled="
+            loading || sharing || !filteredBooks.length || !!fatalError
+          "
+          @click="emit('share')"
+        >
+          {{ sharing ? "產生連結中…" : "分享目前清單" }}
+        </button>
+        <li-button
+          variant="primary"
+          :disabled="loading || saving || !!fatalError"
+          @click="
+            page === 'locations' ? emit('add-location') : emit('add-book')
+          "
+        >
+          ＋
+          {{
+            page === "locations"
+              ? "新增地點"
+              : page === "reserved"
+                ? "新增預約"
+                : page === "borrowed"
+                  ? "新增借書"
+                  : "新增圖書"
+          }}
+        </li-button>
+      </div>
     </div>
     <div
       class="flex flex-wrap gap-3 px-6 pb-5 [@media(max-width:520px)]:gap-2 [@media(max-width:520px)]:px-4 [@media(max-width:520px)]:pb-4"
@@ -100,33 +116,18 @@
           </option>
         </LiSelect>
       </div>
-      <select
+      <div
         v-if="page === 'borrowed'"
-        v-model="dueFilter"
-        class="min-h-10 max-w-55 min-w-0 rounded-md border border-slate-200 bg-white px-3 py-2 text-xs text-gray-800 [@media(max-width:520px)]:max-w-none [@media(max-width:520px)]:flex-[1_1_120px]"
-        aria-label="篩選到期狀態"
+        class="max-w-55 min-w-0 [@media(max-width:520px)]:max-w-none [@media(max-width:520px)]:flex-[1_1_120px]"
       >
-        <option value="all">所有到期狀態</option>
-        <option value="overdue">已逾期</option>
-        <option value="soon">三天內到期</option>
-      </select>
+        <LiSelect v-model="dueFilter" class="pe-8" aria-label="篩選到期狀態">
+          <option value="all">所有到期狀態</option>
+          <option value="overdue">已逾期</option>
+          <option value="soon">三天內到期</option>
+        </LiSelect>
+      </div>
     </div>
-    <footer
-      class="flex justify-between gap-2.5 px-6 py-4 text-xs [@media(max-width:520px)]:px-4"
-    >
-      <span class="text-gray-800">
-        {{ resultCount }}
-        筆顯示結果
-      </span>
-      <button
-        class="text-gray-800 cursor-pointer underline"
-        v-if="page !== 'locations'"
-        :disabled="loading || sharing || !filteredBooks.length || !!fatalError"
-        @click="emit('share')"
-      >
-        {{ sharing ? "產生連結中…" : "分享目前清單" }}
-      </button>
-    </footer>
+
     <div
       v-if="loading"
       class="border-y border-gray-100 px-5 pt-14 pb-16 text-center [@media(max-width:520px)]:px-4 [@media(max-width:520px)]:py-10"

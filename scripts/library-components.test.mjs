@@ -219,6 +219,22 @@ test('split components render real form values and due dates from their external
   assert.match(table, /已歸還/)
 })
 
+test('book table scrolls by mouse drag only when it overflows and not from controls', async () => {
+  const { default: BookTable } = await server.ssrLoadModule('/src/components/book-table/book-table.ts')
+  const table = BookTable.setup({ books: [], locations: [] }, { emit() {} })
+  const el = { scrollWidth: 740, clientWidth: 400, scrollLeft: 50, setPointerCapture() {} }
+  const event = (clientX, extra) => ({ currentTarget: el, target: { closest: () => null }, pointerType: 'mouse', button: 0, pointerId: 1, clientX, ...extra })
+  table.startDrag(event(300, { target: { closest: () => ({}) } }))
+  table.startDrag(event(300, { pointerType: 'touch' }))
+  table.startDrag(event(300, { target: el }))
+  table.startDrag(event(300, { currentTarget: { ...el, clientWidth: 740 } }))
+  table.drag(event(200))
+  assert.equal(el.scrollLeft, 50)
+  table.startDrag(event(300))
+  table.drag(event(200))
+  assert.equal(el.scrollLeft, 150)
+})
+
 test('auth forms render login and password recovery with appropriate browser autofill', async () => {
   const { default: AuthPanel } = await server.ssrLoadModule('/src/components/auth-panel/auth-panel.vue')
   const login = await renderToString(createSSRApp(AuthPanel))

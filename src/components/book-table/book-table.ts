@@ -1,4 +1,4 @@
-import { defineComponent } from 'vue'
+import { defineComponent, ref } from 'vue'
 import type { PropType } from 'vue'
 import { daysUntil, dueLabel, normalizeBorrower, renewalBlockReason, statusLabels } from '../../library'
 import type { Book } from '../../library'
@@ -37,6 +37,27 @@ export default defineComponent({
       // Keep the checkbox at its saved value until the database confirms the change.
       input.checked = !!book.hasReservation
     }
-    return { emit, locationName, locationDetail, daysUntil, dueLabel, normalizeBorrower, renewalBlockReason, statusLabels, changeReservation }
+    // 觸控裝置已有原生滑動，這裡只處理滑鼠拖曳水平捲動。
+    const canDrag = ref(false)
+    const dragging = ref(false)
+    let dragOrigin = 0
+    function checkOverflow(event: PointerEvent) {
+      const el = event.currentTarget as HTMLElement
+      canDrag.value = event.pointerType === 'mouse' && el.scrollWidth > el.clientWidth
+    }
+    function startDrag(event: PointerEvent) {
+      const el = event.currentTarget as HTMLElement
+      const target = event.target as Element
+      checkOverflow(event)
+      // target 為容器本身時，按到的是捲軸。
+      if (!canDrag.value || event.button !== 0 || target === el || target.closest('button, a, input, label')) return
+      el.setPointerCapture(event.pointerId)
+      dragOrigin = event.clientX + el.scrollLeft
+      dragging.value = true
+    }
+    function drag(event: PointerEvent) {
+      if (dragging.value) (event.currentTarget as HTMLElement).scrollLeft = dragOrigin - event.clientX
+    }
+    return { emit, canDrag, dragging, checkOverflow, startDrag, drag, locationName, locationDetail, daysUntil, dueLabel, normalizeBorrower, renewalBlockReason, statusLabels, changeReservation }
   },
 })
