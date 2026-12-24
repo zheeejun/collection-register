@@ -43,6 +43,10 @@
                     {{ book.sn }}
                   </span>
                 </p>
+                <p class="mt-1 text-xs text-gray-500 wrap-anywhere">
+                  {{ locationName(book.locationId) }}
+                  {{ locationDetail(book.locationId) }}
+                </p>
                 <p
                   v-if="book.notes"
                   class="mt-1 max-w-[420px] text-xs text-gray-500 wrap-anywhere whitespace-pre-wrap"

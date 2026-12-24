@@ -33,7 +33,7 @@
 
 ## 快速開始
 
-建議使用 Node.js 22 與 npm，與目前 GitHub Actions 環境一致。
+建議使用 Node.js 24 與 npm，與目前 GitHub Actions 環境一致。
 
 ```powershell
 cd C:\Users\jessie.lin\collection-register
