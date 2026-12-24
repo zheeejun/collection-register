@@ -24,9 +24,7 @@
             total
           }}</span>
         </h2>
-        <p
-          class="mt-1 text-xs text-gray-500 [@media(max-width:520px)]:text-xs"
-        >
+        <p class="mt-1 text-xs text-gray-500 [@media(max-width:520px)]:text-xs">
           {{
             page === "locations"
               ? "新增的地點會保存至資料庫，供所有圖書選用。"
@@ -59,16 +57,12 @@
       <label
         class="relative flex max-w-[430px] flex-[1_1_160px] items-center [@media(max-width:520px)]:max-w-none [@media(max-width:520px)]:basis-full"
       >
-        <span
-          class="pointer-events-none absolute start-3 text-base text-slate-400"
-          aria-hidden="true"
-          >⌕</span
-        >
         <LiInput
           v-model="query"
-          class="ps-9"
           type="search"
-          :aria-label="page === 'locations' ? '搜尋館藏地點' : '搜尋所有清單的圖書'"
+          :aria-label="
+            page === 'locations' ? '搜尋館藏地點' : '搜尋所有清單的圖書'
+          "
           :placeholder="
             page === 'locations'
               ? '搜尋地點或所有圖書…'
@@ -253,14 +247,24 @@
           class="flex items-center justify-between gap-3 py-4"
         >
           <div class="min-w-0 wrap-anywhere">
-            <strong class="text-sm font-semibold text-gray-800">{{ item.title }}</strong>
-            <p class="mt-1 text-xs text-gray-500">{{ item.author || "未填寫作者" }}</p>
-            <p v-if="item.notes" class="mt-1 text-xs whitespace-pre-wrap text-gray-500">{{ item.notes }}</p>
+            <strong class="text-sm font-semibold text-gray-800">{{
+              item.title
+            }}</strong>
+            <p class="mt-1 text-xs text-gray-500">
+              {{ item.author || "未填寫作者" }}
+            </p>
+            <p
+              v-if="item.notes"
+              class="mt-1 text-xs whitespace-pre-wrap text-gray-500"
+            >
+              {{ item.notes }}
+            </p>
           </div>
           <a
             class="shrink-0 text-xs text-indigo-700 underline"
             :href="item.kind === 'wish' ? '#book-wish' : '#purchased'"
-          >{{ item.kind === "wish" ? "書籍願望清單" : "已購書籍" }}</a>
+            >{{ item.kind === "wish" ? "書籍願望清單" : "已購書籍" }}</a
+          >
         </li>
       </ul>
     </template>

@@ -344,6 +344,9 @@ test('shared feedback, icon buttons and icons render from the common entry point
   assert.match(icon, /<svg\b(?=[^>]*width="24")(?=[^>]*aria-label="複製")(?=[^>]*role="img")/)
   assert.match(icon, /<g>\s*<svg\b[^>]*stroke="currentColor"[^>]*>\s*<rect\b/)
   assert.match(await render(LiIcon, { name: 'trash' }), /aria-hidden="true"/)
+  const { LiInput } = await server.ssrLoadModule('/src/li-components/index.ts')
+  assert.match(await render(LiInput, { type: 'search', 'aria-label': '搜尋' }), /<span[^>]*><svg[\s\S]*<input[^>]*aria-label="搜尋"/)
+  assert.doesNotMatch(await render(LiInput, { type: 'text' }), /<svg|<span/)
   const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>'
   const customIcon = await render(LiIcon, { svg, name: 'copy' })
   const svgData = customIcon.match(/<image href="data:image\/svg\+xml,([^"]+)"/)?.[1]
