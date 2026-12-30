@@ -10,6 +10,7 @@ import ReadingList from '../components/reading-list/reading-list.vue'
 import type { ReadingListItem } from '../library'
 import SharedCollection from '../components/shared-collection/shared-collection.vue'
 import ShareLinkDialog from '../components/share-link-dialog/share-link-dialog.vue'
+import StatusMessage from '../components/status-message/status-message.vue'
 import { useLibraryNavigation } from './app.navigation'
 import { useLibraryStore } from '../composables/useLibraryStore'
 import { useLibraryCatalog } from '../composables/useLibraryCatalog'
@@ -21,7 +22,7 @@ export default defineComponent({
   name: 'LibraryApp',
   props: { userId: String, email: String },
   emits: ['sign-out'],
-  components: { LiBreadcrumbs, LiButton, LibrarySidebar, LibraryStats, BookForm, BookReview, LocationForm, RecordsPanel, ReadingList, SharedCollection, ShareLinkDialog },
+  components: { LiBreadcrumbs, LiButton, LibrarySidebar, LibraryStats, BookForm, BookReview, LocationForm, RecordsPanel, ReadingList, SharedCollection, ShareLinkDialog, StatusMessage },
   setup(props, { emit }) {
     const isSharedView = window.location.hash.startsWith('#share=')
     const navigation = useLibraryNavigation(!isSharedView)

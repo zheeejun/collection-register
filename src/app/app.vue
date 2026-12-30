@@ -7,10 +7,7 @@
     :error="sharedError"
   />
 
-  <div
-    v-else
-    class="flex min-h-dvh bg-indigo-50 max-[800px]:flex-col"
-  >
+  <div v-else class="flex min-h-dvh bg-indigo-50 max-[800px]:flex-col">
     <LibrarySidebar
       :page="page"
       :counts="counts"
@@ -80,27 +77,11 @@
         :overdue="overdue.length"
         :soon="soon.length"
       />
-      <p
-        v-if="fatalError"
-        class="text-xs rounded-t-lg bg-red-200 p-2 text-gray-800"
-        role="alert"
-      >
-        {{ fatalError }}
-      </p>
-      <p
-        v-if="error"
-        class="text-xs rounded-t-lg bg-red-200 p-2 text-gray-800"
-        role="alert"
-      >
-        {{ error }}
-      </p>
-      <p
-        v-if="notice"
-        class="text-xs rounded-t-lg bg-indigo-200/40 p-2 text-gray-800"
-        role="status"
-      >
-        {{ notice }}
-      </p>
+
+      <!-- 狀態列 -->
+      <StatusMessage class="mb-2" :message="fatalError" />
+      <StatusMessage class="mb-2" :message="error" />
+      <StatusMessage class="mb-2" :message="notice" variant="notice" />
 
       <!-- 是否搬移本機資料 -->
       <section
@@ -129,7 +110,7 @@
           <li-button
             variant="plain"
             v-if="importCandidate"
-            class="cursor-pointer rounded-[7px] border border-transparent bg-indigo-700 px-[17px] py-2.5 text-xs leading-[1.4] whitespace-nowrap text-white hover:bg-indigo-800"
+            class="cursor-pointer rounded-md border border-transparent bg-indigo-700 px-4 py-2.5 text-xs leading-[1.4] whitespace-nowrap text-white hover:bg-indigo-800"
             :disabled="saving || conflict || hasLibraryData"
             @click="importLibrary"
             >確認這是我的資料，搬入此帳號</li-button
@@ -146,7 +127,7 @@
           <li-button
             variant="plain"
             v-if="importCandidate || importWarning"
-            class="cursor-pointer rounded-[7px] border border-gray-200 bg-white px-[17px] py-2.5 text-xs leading-[1.4] whitespace-nowrap text-gray-600 hover:bg-indigo-50"
+            class="cursor-pointer rounded-md border border-gray-200 bg-white px-4 py-2.5 text-xs leading-[1.4] whitespace-nowrap text-gray-600 hover:bg-indigo-50"
             :disabled="saving"
             @click="dismissImport"
             >暫不搬移</li-button
@@ -187,7 +168,10 @@
           :locations="data.locations"
           :saving="saving"
           @submit="submitTransferredBook"
-          @cancel="closeEditor(); cancelTransfer()"
+          @cancel="
+            closeEditor();
+            cancelTransfer();
+          "
         />
         <LocationForm
           v-else-if="editor === 'location'"
@@ -241,12 +225,21 @@
         :fatal-error="fatalError"
         @add-book="editBook()"
         @add-location="editPlace()"
-        @edit-book="editBook($event); scrollToEditor()"
-        @edit-location="editPlace($event); scrollToEditor()"
+        @edit-book="
+          editBook($event);
+          scrollToEditor();
+        "
+        @edit-location="
+          editPlace($event);
+          scrollToEditor();
+        "
         @borrow="prepareBorrow"
         @return="returnBook"
         @renew="renewBook"
-        @review="editReview($event); scrollToEditor()"
+        @review="
+          editReview($event);
+          scrollToEditor();
+        "
         @reservation="setReservation"
         @share="shareBooks"
         @delete-book="requestDelete('book', $event.id, $event.title)"
