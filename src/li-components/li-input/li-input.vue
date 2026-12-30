@@ -2,7 +2,7 @@
 import { computed } from "vue";
 import LiIcon from "../li-icon/li-icon.vue";
 
-// 非 search 類型維持 input 為根元素，呼叫端會透過 ref 的 $el 操作它。
+// 無標籤的非 search 類型維持 input 為根元素，呼叫端會透過 ref 的 $el 操作它。
 defineOptions({ inheritAttrs: false });
 
 const inputClass =
@@ -12,6 +12,7 @@ const props = withDefaults(
   defineProps<{
     modelValue?: string;
     type?: string;
+    label?: string;
     modelModifiers?: Record<string, boolean>;
   }>(),
   {
@@ -30,22 +31,32 @@ const model = computed({
   set: (value: string) =>
     emit("update:modelValue", props.modelModifiers.trim ? value.trim() : value),
 });
+
+const inputRow = computed(() => props.label ? 'row-start-2' : 'row-start-1');
 </script>
 
 <template>
-  <span v-if="type === 'search'" class="relative block w-full min-w-0">
+  <component
+    :is="label ? 'label' : 'span'"
+    v-if="label || type === 'search'"
+    class="isolate grid w-full min-w-0 text-gray-600 text-sm"
+    :class="{ 'gap-1': label }"
+  >
     <LiIcon
+      v-if="type === 'search'"
       name="search"
-      class="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 "
+      class="pointer-events-none z-10 col-start-1 ms-3 size-4 self-center"
+      :class="inputRow"
     />
+    <span v-if="label" class="col-start-1 row-start-1">{{ label }}</span>
     <input
       v-bind="$attrs"
       v-model="model"
-      type="search"
-      class="ps-9"
-      :class="[inputClass, model === '' ? 'text-gray-500' : 'text-gray-600']"
+      :type="type"
+      class="col-start-1"
+      :class="[inputClass, inputRow, { 'ps-9': type === 'search' }, model === '' ? 'text-gray-500' : 'text-gray-600']"
     />
-  </span>
+  </component>
   <input
     v-else
     v-bind="$attrs"

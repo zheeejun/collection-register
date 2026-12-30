@@ -41,7 +41,15 @@ h6 {
   @apply text-sm tracking-wide;
 }
 
+p{
+  @apply text-sm
+}
+
+small{
+  @apply text-xs
+}
+
+
 .text-button {
   @apply text-base text-indigo-500 tracking-wide underline;
 }
-

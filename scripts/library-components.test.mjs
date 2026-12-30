@@ -238,12 +238,14 @@ test('book table scrolls by mouse drag only when it overflows and not from contr
 test('auth forms render login and password recovery with appropriate browser autofill', async () => {
   const { default: AuthPanel } = await server.ssrLoadModule('/src/components/auth-panel/auth-panel.vue')
   const login = await renderToString(createSSRApp(AuthPanel))
-  assert.match(login, /type="email"/)
+  assert.match(login, /<label\b[^>]*>[\s\S]*?>Email<\/span><input\b[^>]*type="email"[^>]*><\/label>/)
   assert.match(login, /autocomplete="current-password"/)
   assert.match(login, /忘記密碼/)
   const recovery = await renderToString(createSSRApp(AuthPanel, { recovery: true }))
   assert.match(recovery, /設定新密碼/)
   assert.match(recovery, /autocomplete="new-password"/)
+  assert.match(recovery, /<input\b[^>]*aria-describedby="auth-password-hint"/)
+  assert.match(recovery, /<small\b[^>]*id="auth-password-hint"/)
   assert.doesNotMatch(recovery, /type="email"/)
 })
 
@@ -362,6 +364,7 @@ test('shared feedback, icon buttons and icons render from the common entry point
   assert.match(await render(LiIcon, { name: 'trash' }), /aria-hidden="true"/)
   const { LiInput } = await server.ssrLoadModule('/src/li-components/index.ts')
   assert.match(await render(LiInput, { type: 'search', 'aria-label': '搜尋' }), /<span[^>]*><svg[\s\S]*<input[^>]*aria-label="搜尋"/)
+  assert.match(await render(LiInput, { type: 'search', label: '搜尋' }), /<label\b[^>]*><svg[\s\S]*?>搜尋<\/span><input\b[^>]*type="search"[^>]*><\/label>/)
   assert.doesNotMatch(await render(LiInput, { type: 'text' }), /<svg|<span/)
   const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>'
   const customIcon = await render(LiIcon, { svg, name: 'copy' })
