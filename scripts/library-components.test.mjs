@@ -51,6 +51,26 @@ test('catalog combines page, location, borrower, search, and due filters without
   assert.deepEqual(store.data.value.books.map(item => item.id), ['book-1', 'late', 'soon'])
 })
 
+test('keyword search covers every list from any page', () => {
+  const store = fixture()
+  store.data.value.books = ['reserved', 'borrowed', 'available', 'returned'].map(status => ({ ...book, id: status, status }))
+  store.data.value.readingList = ['wish', 'purchased'].map(kind => ({ id: kind, kind, title: '閱讀測試', author: '', notes: '' }))
+  const navigation = { page: ref('all'), query: ref('閱讀'), locationFilter: ref(''), borrowerFilter: ref(''), dueFilter: ref('all') }
+  const catalog = useLibraryCatalog(store, navigation)
+  for (const page of ['all', 'reserved', 'borrowed', 'available', 'read', 'locations']) {
+    navigation.page.value = page
+    assert.equal(catalog.filteredBooks.value.length, 4, page)
+    assert.deepEqual(catalog.matchedReadingItems.value.map(item => item.id), ['wish', 'purchased'], page)
+  }
+  navigation.locationFilter.value = 'main'
+  assert.equal(catalog.matchedReadingItems.value.length, 0)
+  navigation.locationFilter.value = ''
+  navigation.query.value = ' '
+  navigation.page.value = 'reserved'
+  assert.deepEqual(catalog.filteredBooks.value.map(item => item.id), ['reserved'])
+  assert.equal(catalog.matchedReadingItems.value.length, 0)
+})
+
 test('Jessie borrower filter includes legacy aliases without changing saved records', () => {
   const store = fixture()
   store.data.value.books = ['Jessie', 'Yang'].map((author, index) => ({ ...book, id: String(index), author }))
@@ -199,6 +219,22 @@ test('split components render real form values and due dates from their external
   assert.match(table, /已歸還/)
 })
 
+test('book table scrolls by mouse drag only when it overflows and not from controls', async () => {
+  const { default: BookTable } = await server.ssrLoadModule('/src/components/book-table/book-table.ts')
+  const table = BookTable.setup({ books: [], locations: [] }, { emit() {} })
+  const el = { scrollWidth: 740, clientWidth: 400, scrollLeft: 50, setPointerCapture() {} }
+  const event = (clientX, extra) => ({ currentTarget: el, target: { closest: () => null }, pointerType: 'mouse', button: 0, pointerId: 1, clientX, ...extra })
+  table.startDrag(event(300, { target: { closest: () => ({}) } }))
+  table.startDrag(event(300, { pointerType: 'touch' }))
+  table.startDrag(event(300, { target: el }))
+  table.startDrag(event(300, { currentTarget: { ...el, clientWidth: 740 } }))
+  table.drag(event(200))
+  assert.equal(el.scrollLeft, 50)
+  table.startDrag(event(300))
+  table.drag(event(200))
+  assert.equal(el.scrollLeft, 150)
+})
+
 test('auth forms render login and password recovery with appropriate browser autofill', async () => {
   const { default: AuthPanel } = await server.ssrLoadModule('/src/components/auth-panel/auth-panel.vue')
   const login = await renderToString(createSSRApp(AuthPanel))
@@ -324,6 +360,9 @@ test('shared feedback, icon buttons and icons render from the common entry point
   assert.match(icon, /<svg\b(?=[^>]*width="24")(?=[^>]*aria-label="複製")(?=[^>]*role="img")/)
   assert.match(icon, /<g>\s*<svg\b[^>]*stroke="currentColor"[^>]*>\s*<rect\b/)
   assert.match(await render(LiIcon, { name: 'trash' }), /aria-hidden="true"/)
+  const { LiInput } = await server.ssrLoadModule('/src/li-components/index.ts')
+  assert.match(await render(LiInput, { type: 'search', 'aria-label': '搜尋' }), /<span[^>]*><svg[\s\S]*<input[^>]*aria-label="搜尋"/)
+  assert.doesNotMatch(await render(LiInput, { type: 'text' }), /<svg|<span/)
   const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>'
   const customIcon = await render(LiIcon, { svg, name: 'copy' })
   const svgData = customIcon.match(/<image href="data:image\/svg\+xml,([^"]+)"/)?.[1]

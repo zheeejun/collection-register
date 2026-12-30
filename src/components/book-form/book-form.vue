@@ -30,7 +30,7 @@
     </LiFormField>
 
     <LiFormField label="索書號">
-      <LiInput v-model="form.sn" maxlength="100" placeholder="861.57" />
+      <LiInput v-model="form.sn" maxlength="50" placeholder="861.57" />
     </LiFormField>
 
     <LiFormField label="閱讀狀態">

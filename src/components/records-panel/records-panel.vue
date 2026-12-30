@@ -24,9 +24,7 @@
             total
           }}</span>
         </h2>
-        <p
-          class="mt-1 text-xs text-gray-500 [@media(max-width:520px)]:text-xs"
-        >
+        <p class="mt-1 text-xs text-gray-500 [@media(max-width:520px)]:text-xs">
           {{
             page === "locations"
               ? "新增的地點會保存至資料庫，供所有圖書選用。"
@@ -36,22 +34,38 @@
           }}
         </p>
       </div>
-      <li-button
-        variant="primary"
-        :disabled="loading || saving || !!fatalError"
-        @click="page === 'locations' ? emit('add-location') : emit('add-book')"
+      <div
+        class="flex justify-between gap-4 px-6 py-4 text-xs [@media(max-width:520px)]:px-4"
       >
-        ＋
-        {{
-          page === "locations"
-            ? "新增地點"
-            : page === "reserved"
-              ? "新增預約"
-              : page === "borrowed"
-                ? "新增借書"
-                : "新增圖書"
-        }}
-      </li-button>
+        <button
+          class="text-gray-800 cursor-pointer underline"
+          v-if="page !== 'locations'"
+          :disabled="
+            loading || sharing || !filteredBooks.length || !!fatalError
+          "
+          @click="emit('share')"
+        >
+          {{ sharing ? "產生連結中…" : "分享目前清單" }}
+        </button>
+        <li-button
+          variant="primary"
+          :disabled="loading || saving || !!fatalError"
+          @click="
+            page === 'locations' ? emit('add-location') : emit('add-book')
+          "
+        >
+          ＋
+          {{
+            page === "locations"
+              ? "新增地點"
+              : page === "reserved"
+                ? "新增預約"
+                : page === "borrowed"
+                  ? "新增借書"
+                  : "新增圖書"
+          }}
+        </li-button>
+      </div>
     </div>
     <div
       class="flex flex-wrap gap-3 px-6 pb-5 [@media(max-width:520px)]:gap-2 [@media(max-width:520px)]:px-4 [@media(max-width:520px)]:pb-4"
@@ -59,20 +73,16 @@
       <label
         class="relative flex max-w-[430px] flex-[1_1_160px] items-center [@media(max-width:520px)]:max-w-none [@media(max-width:520px)]:basis-full"
       >
-        <span
-          class="pointer-events-none absolute start-3 text-base text-slate-400"
-          aria-hidden="true"
-          >⌕</span
-        >
         <LiInput
           v-model="query"
-          class="ps-9"
           type="search"
-          :aria-label="page === 'locations' ? '搜尋館藏地點' : '搜尋圖書'"
+          :aria-label="
+            page === 'locations' ? '搜尋館藏地點' : '搜尋所有清單的圖書'
+          "
           :placeholder="
             page === 'locations'
-              ? '搜尋地點、地址或書架…'
-              : '搜尋書名、作者或索書號…'
+              ? '搜尋地點或所有圖書…'
+              : '搜尋所有清單的書名、作者或索書號…'
           "
         />
       </label>
@@ -106,35 +116,18 @@
           </option>
         </LiSelect>
       </div>
-      <select
+      <div
         v-if="page === 'borrowed'"
-        v-model="dueFilter"
-        class="min-h-10 max-w-55 min-w-0 rounded-md border border-slate-200 bg-white px-3 py-2 text-xs text-gray-800 [@media(max-width:520px)]:max-w-none [@media(max-width:520px)]:flex-[1_1_120px]"
-        aria-label="篩選到期狀態"
+        class="max-w-55 min-w-0 [@media(max-width:520px)]:max-w-none [@media(max-width:520px)]:flex-[1_1_120px]"
       >
-        <option value="all">所有到期狀態</option>
-        <option value="overdue">已逾期</option>
-        <option value="soon">三天內到期</option>
-      </select>
+        <LiSelect v-model="dueFilter" class="pe-8" aria-label="篩選到期狀態">
+          <option value="all">所有到期狀態</option>
+          <option value="overdue">已逾期</option>
+          <option value="soon">三天內到期</option>
+        </LiSelect>
+      </div>
     </div>
-    <footer
-      class="flex justify-between gap-2.5 px-6 py-4 text-xs [@media(max-width:520px)]:px-4"
-    >
-      <span class="text-gray-800">
-        {{
-          page === "locations" ? filteredLocations.length : filteredBooks.length
-        }}
-        筆顯示結果
-      </span>
-      <button
-        class="text-gray-800 cursor-pointer underline"
-        v-if="page !== 'locations'"
-        :disabled="loading || sharing || !filteredBooks.length || !!fatalError"
-        @click="emit('share')"
-      >
-        {{ sharing ? "產生連結中…" : "分享目前清單" }}
-      </button>
-    </footer>
+
     <div
       v-if="loading"
       class="border-y border-gray-100 px-5 pt-14 pb-16 text-center [@media(max-width:520px)]:px-4 [@media(max-width:520px)]:py-10"
@@ -153,7 +146,7 @@
           @delete="emit('delete-location', $event)"
         />
         <div
-          v-else
+          v-else-if="!showBooks && !matchedReadingItems.length"
           class="border-y border-gray-100 px-5 pt-14 pb-16 text-center [@media(max-width:520px)]:px-4 [@media(max-width:520px)]:py-10"
         >
           <span
@@ -182,24 +175,23 @@
           >
         </div>
       </template>
-      <template v-else>
-        <BookTable
-          v-if="filteredBooks.length"
-          :books="filteredBooks"
-          :locations="allLocations"
-          :page="page"
-          :today="today"
-          :saving="saving"
-          @borrow="emit('borrow', $event)"
-          @return="emit('return', $event)"
-          @renew="emit('renew', $event)"
-          @review="emit('review', $event)"
-          @reservation="emit('reservation', $event)"
-          @edit="emit('edit-book', $event)"
-          @delete="emit('delete-book', $event)"
-        />
+      <BookTable
+        v-if="showBooks"
+        :books="filteredBooks"
+        :locations="allLocations"
+        :page="listPage"
+        :today="today"
+        :saving="saving"
+        @borrow="emit('borrow', $event)"
+        @return="emit('return', $event)"
+        @renew="emit('renew', $event)"
+        @review="emit('review', $event)"
+        @reservation="emit('reservation', $event)"
+        @edit="emit('edit-book', $event)"
+        @delete="emit('delete-book', $event)"
+      />
+      <template v-else-if="page !== 'locations' && !matchedReadingItems.length">
         <div
-          v-else
           class="border-y border-slate-100 px-5 pt-14 pb-16 text-center [@media(max-width:520px)]:px-4 [@media(max-width:520px)]:py-10"
         >
           <div class="flex justify-center">
@@ -245,6 +237,37 @@
           </li-button>
         </div>
       </template>
+      <ul
+        v-if="matchedReadingItems.length"
+        class="divide-y divide-gray-100 border-t border-gray-100 px-6"
+        aria-label="願望清單與已購書籍的搜尋結果"
+      >
+        <li
+          v-for="item in matchedReadingItems"
+          :key="item.id"
+          class="flex items-center justify-between gap-3 py-4"
+        >
+          <div class="min-w-0 wrap-anywhere">
+            <strong class="text-sm font-semibold text-gray-800">{{
+              item.title
+            }}</strong>
+            <p class="mt-1 text-xs text-gray-500">
+              {{ item.author || "未填寫作者" }}
+            </p>
+            <p
+              v-if="item.notes"
+              class="mt-1 text-xs whitespace-pre-wrap text-gray-500"
+            >
+              {{ item.notes }}
+            </p>
+          </div>
+          <a
+            class="shrink-0 text-xs text-indigo-700 underline"
+            :href="item.kind === 'wish' ? '#book-wish' : '#purchased'"
+            >{{ item.kind === "wish" ? "書籍願望清單" : "已購書籍" }}</a
+          >
+        </li>
+      </ul>
     </template>
   </section>
 </template>
