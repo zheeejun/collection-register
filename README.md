@@ -56,6 +56,7 @@ npm run dev
 | --- | --- |
 | `npm ci` | 依 lockfile 安裝依賴套件。 |
 | `npm run dev` | 啟動 Vite 開發伺服器。 |
+| `npm run start:lan` | 啟動開發伺服器，讓同一區域網路的裝置開啟終端機顯示的 Network 網址。 |
 | `npm test` | 執行資料邏輯、元件、雲端資料與帳號驗證相關測試。 |
 | `npm run build` | 執行 TypeScript 檢查並建置網站，輸出至 `dist/`。 |
 | `npm run preview` | 在本機預覽已建置的網站。 |

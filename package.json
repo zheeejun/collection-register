@@ -6,6 +6,7 @@
   "scripts": {
     "test": "node --test scripts/library.test.mjs scripts/library-components.test.mjs scripts/cloud-library.test.mjs scripts/auth.test.mjs",
     "dev": "vite",
+    "start:lan": "vite --host 0.0.0.0",
     "build": "vue-tsc -b && vite build",
     "build:standalone": "node scripts/build-standalone.mjs",
     "preview": "vite preview"
