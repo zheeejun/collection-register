@@ -1,4 +1,4 @@
-import { LiButton, LiIcon, LiInput, LiSelect } from '../../li-components'
+import { LiButton, LiIcon, LiInput, LiSelect, LiTag } from '../../li-components'
 import { computed, defineComponent } from 'vue'
 import type { PropType } from 'vue'
 import BookTable from '../book-table/book-table.vue'
@@ -11,7 +11,7 @@ import '../../styles/main.css'
 
 export default defineComponent({
   name: 'RecordsPanel',
-  components: { LiButton, LiIcon, LiInput, LiSelect, BookTable, LocationList },
+  components: { LiButton, LiIcon, LiInput, LiSelect, LiTag, BookTable, LocationList },
   props: {
     page: { type: String as PropType<RecordsPanelProps['page']>, required: true },
     listPage: { type: String as PropType<RecordsPanelProps['listPage']>, required: true },

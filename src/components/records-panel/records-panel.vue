@@ -67,11 +67,12 @@
         </li-button>
       </div>
     </div>
+    <!-- 篩選列表 -->
     <div
       class="flex flex-wrap gap-3 px-6 pb-5 [@media(max-width:520px)]:gap-2 [@media(max-width:520px)]:px-4 [@media(max-width:520px)]:pb-4"
     >
       <label
-        class="relative flex max-w-[430px] flex-[1_1_160px] items-center [@media(max-width:520px)]:max-w-none [@media(max-width:520px)]:basis-full"
+        class="relative flex max-w-[320px] flex-[1_1_160px] items-center [@media(max-width:520px)]:max-w-none [@media(max-width:520px)]:basis-full"
       >
         <LiInput
           v-model="query"
@@ -87,7 +88,7 @@
         />
       </label>
       <div
-        v-if="page !== 'locations'"
+        v-if="page === 'available'"
         class="max-w-55 min-w-0 [@media(max-width:520px)]:max-w-none [@media(max-width:520px)]:flex-[1_1_120px]"
       >
         <LiSelect
@@ -127,6 +128,22 @@
         </LiSelect>
       </div>
     </div>
+    <!-- 篩選結果 -->
+    <p
+      v-if="
+        !loading &&
+        !fatalError &&
+        (query.trim() ||
+          (page !== 'locations' &&
+            (locationFilter ||
+              borrowerFilter ||
+              (page === 'borrowed' && dueFilter !== 'all'))))
+      "
+      class="px-6 pb-4 text-xs [@media(max-width:520px)]:px-4"
+      aria-live="polite"
+    >
+      <li-tag variant="primary">篩選結果：{{ resultCount }} 筆</li-tag>
+    </p>
 
     <div
       v-if="loading"
