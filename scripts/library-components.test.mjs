@@ -249,7 +249,7 @@ test('auth forms render login and password recovery with appropriate browser aut
   assert.doesNotMatch(recovery, /type="email"/)
 })
 
-test('borrowed forms and lists expose the reservation checkbox and disable prohibited renewal', async () => {
+test('borrowed forms and lists hide renewal for reservations and disable repeat renewal', async () => {
   const { default: BookForm } = await server.ssrLoadModule('/src/components/book-form/book-form.vue')
   const borrowed = { ...book, status: 'borrowed', borrowedOn: '2026-11-01', dueOn: '2026-11-29', hasReservation: true, renewalCount: 0 }
   const form = await renderToString(createSSRApp(BookForm, { initial: borrowed, locations: [location] }))
@@ -259,12 +259,13 @@ test('borrowed forms and lists expose the reservation checkbox and disable prohi
   assert.match(dueInput, /\bmin="2026-11-01"/)
   assert.doesNotMatch(dueInput, /\breadonly\b/)
   const { default: BookTable } = await server.ssrLoadModule('/src/components/book-table/book-table.vue')
-  const render = books => renderToString(createSSRApp(BookTable, { books, locations: [location], page: 'borrowed', today: '2026-11-13' }))
+  const render = books => renderToString(createSSRApp(BookTable, { books, locations: [location], page: 'borrowed', today: '2026-11-27' }))
   const reserved = await render([borrowed])
-  assert.match(reserved, /<button\b[^>]*\sdisabled(?=[\s=>])[^>]*title="有人預約，不能續借"/)
+  assert.doesNotMatch(reserved, /已續借|線上續借/)
   const renewed = await render([{ ...borrowed, hasReservation: false, renewalCount: 1 }])
   assert.match(renewed, /<button\b[^>]*\sdisabled(?=[\s=>])[^>]*title="已續借一次，不能再次續借"/)
   const available = await render([{ ...borrowed, hasReservation: false }])
+  assert.match(available, /線上續借/)
   const renewalButton = available.match(/<button\b[^>]*title="從原到期日延長 28 天"[^>]*>/)?.[0]
   assert.ok(renewalButton)
   assert.doesNotMatch(renewalButton, /\sdisabled(?=[\s=>])/)

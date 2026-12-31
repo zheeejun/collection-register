@@ -158,9 +158,7 @@
                   @click="emit('renew', book)"
                   >已續借</li-button
                 >
-                <li-button
-                  appearance="outlined"
-                  size="sm"
+                <a
                   v-if="
                     !book.hasReservation &&
                     daysUntil(book.dueOn, today) >= 0 &&
@@ -169,7 +167,8 @@
                   href="https://webpac.klccab.gov.tw/webpac/search.cfm"
                   target="_blank"
                   rel="noopener noreferrer"
-                  >線上續借</li-button
+                  class="inline-flex items-center justify-center rounded-md border border-indigo-300 p-1.5 text-xs font-medium text-indigo-600 hover:bg-indigo-50"
+                  >線上續借</a
                 >
 
                 <li-button
