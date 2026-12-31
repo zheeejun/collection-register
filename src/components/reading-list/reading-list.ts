@@ -1,4 +1,4 @@
-import { computed, defineComponent, ref, watch } from 'vue'
+import { computed, defineComponent, nextTick, ref, watch } from 'vue'
 import type { PropType } from 'vue'
 import { ebookPlatformLabels } from '../../library'
 import type { ReadingListItem } from '../../library'
@@ -28,10 +28,25 @@ export default defineComponent({
   },
   setup(props, { emit }) {
     const draft = ref<ReadingListDraft | null>(null)
+    const similarTitles = computed(() => {
+      const query = draft.value?.title.trim().toLocaleLowerCase()
+      if (!query) return []
+      return [...new Set(props.items
+        .filter(item => item.id !== draft.value?.id && item.title.trim().toLocaleLowerCase().includes(query))
+        .map(item => item.title.trim()))].slice(0, 5)
+    })
     const title = computed(() => props.kind === 'wish' ? '書籍願望清單' : '已購書籍')
     const formats = { ebook: '電子書', print: '紙本書' } as const
     const formatFilter = ref<'all' | 'ebook' | 'print'>('all')
     const filteredItems = computed(() => formatFilter.value === 'all' ? props.items : props.items.filter(item => item.format === formatFilter.value))
+    async function showSimilarTitle(title: string) {
+      const item = props.items.find(entry => entry.id !== draft.value?.id && entry.title.trim() === title)
+      if (!item) return
+      formatFilter.value = 'all'
+      await nextTick()
+      document.getElementById(`reading-item-${item.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      document.getElementById(`reading-item-${item.id}`)?.focus({ preventScroll: true })
+    }
     watch(() => props.initialItem, item => { if (item) edit({ ...item, id: '', kind: 'purchased' }) }, { immediate: true })
 
     function edit(item?: ReadingListItem) {
@@ -58,6 +73,6 @@ export default defineComponent({
       if (await props.deleteItem(item) && draft.value?.id === item.id) draft.value = null
     }
 
-    return { draft, title, formats, formatFilter, filteredItems, ebookPlatformLabels, edit, save, remove, emit }
+    return { draft, similarTitles, showSimilarTitle, title, formats, formatFilter, filteredItems, ebookPlatformLabels, edit, save, remove, emit }
   },
 })

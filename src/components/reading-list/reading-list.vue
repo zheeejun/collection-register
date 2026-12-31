@@ -12,7 +12,13 @@
     @cancel="draft = null; emit('cancelTransfer')"
   >
     <LiFormField label="書名" required>
-      <LiInput v-model="draft.title" required maxlength="300" />
+      <LiInput v-model="draft.title" required maxlength="300" :aria-describedby="similarTitles.length ? 'similar-reading-titles' : undefined" />
+      <div v-if="similarTitles.length" id="similar-reading-titles" class="mt-2 rounded-md bg-indigo-50 px-3 py-2 text-sm text-indigo-700" aria-live="polite">
+        <p class="font-medium">清單中相似的書名：</p>
+        <ul class="mt-1 list-inside list-disc">
+          <li v-for="similarTitle in similarTitles" :key="similarTitle"><button type="button" class="cursor-pointer underline hover:text-indigo-900" @click="showSimilarTitle(similarTitle)">{{ similarTitle }}</button></li>
+        </ul>
+      </div>
     </LiFormField>
     <LiFormField label="作者">
       <LiInput v-model="draft.author" maxlength="300" />
@@ -54,7 +60,7 @@
     <p v-else-if="!filteredItems.length" class="mt-6 text-sm text-gray-500">沒有符合篩選條件的書籍。</p>
 
     <ul v-else class="mt-4 divide-y divide-gray-200">
-      <li v-for="item in filteredItems" :key="item.id" class="flex flex-wrap items-start justify-between gap-3 py-4">
+      <li v-for="item in filteredItems" :id="`reading-item-${item.id}`" :key="item.id" tabindex="-1" class="flex flex-wrap items-start justify-between gap-3 py-4">
         <div class="min-w-0">
           <h5 class="flex items-center gap-2 font-medium text-gray-800">
             <template v-if="item.format">

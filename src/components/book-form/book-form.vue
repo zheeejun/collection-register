@@ -17,7 +17,16 @@
         maxlength="300"
         placeholder="輸入書名"
         autofocus
+        :aria-describedby="similarTitles.length ? 'similar-book-titles' : undefined"
       />
+      <div v-if="similarTitles.length" id="similar-book-titles" class="mt-2 rounded-md bg-indigo-50 px-3 py-2 text-sm text-indigo-700" aria-live="polite">
+        <p class="font-medium">館藏中相似的書名：</p>
+        <ul class="mt-1 list-inside list-disc">
+          <li v-for="similarTitle in similarTitles" :key="similarTitle">
+            <a :href="`#all?search=${encodeURIComponent(similarTitle)}`" class="underline hover:text-indigo-900">{{ similarTitle }}</a>
+          </li>
+        </ul>
+      </div>
     </LiFormField>
 
     <LiFormField label="借閱人">

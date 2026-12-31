@@ -165,6 +165,7 @@
         <BookForm
           v-if="editor === 'book'"
           :initial="bookForm"
+          :books="data.books"
           :locations="data.locations"
           :saving="saving"
           @submit="submitTransferredBook"

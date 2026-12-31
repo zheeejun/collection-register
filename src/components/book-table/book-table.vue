@@ -145,7 +145,7 @@
                   >已續借</li-button
                 >
                 <a
-                  v-if="daysUntil(book.dueOn, today) >= 0 && daysUntil(book.dueOn, today) <= 3"
+                  v-if="!book.hasReservation && daysUntil(book.dueOn, today) >= 0 && daysUntil(book.dueOn, today) <= 3"
                   href="https://webpac.klccab.gov.tw/webpac/search.cfm"
                   target="_blank"
                   rel="noopener noreferrer"
