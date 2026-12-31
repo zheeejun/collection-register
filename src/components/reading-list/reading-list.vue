@@ -81,8 +81,8 @@
         </div>
         <div class="flex flex-wrap gap-2">
           <LiButton :disabled="disabled || saving" @click="edit(item)" appearance="outlined" variant="primary" size="sm">編輯</LiButton>
-          <LiButton :disabled="disabled || saving" :aria-label="`將「${item.title}」加入館藏`" @click="emit('transfer', item, 'library')" appearance="outlined" variant="secondary" size="sm">有館藏</LiButton>
-          <LiButton :disabled="disabled || saving" :aria-label="`將「${item.title}」加入已購書籍`" @click="emit('transfer', item, 'purchased')" appearance="outlined" variant="secondary" size="sm">已購買</LiButton>
+          <LiButton v-if="kind === 'wish'" :disabled="disabled || saving" :aria-label="`將「${item.title}」加入館藏`" @click="emit('transfer', item, 'library')" appearance="outlined" variant="secondary" size="sm">有館藏</LiButton>
+          <LiButton v-if="kind === 'wish'" :disabled="disabled || saving" :aria-label="`將「${item.title}」加入已購書籍`" @click="emit('transfer', item, 'purchased')" appearance="outlined" variant="secondary" size="sm">已購買</LiButton>
           <LiButton :disabled="disabled || saving" @click="remove(item)" appearance="outlined" variant="danger" size="sm">刪除</LiButton>
         </div>
       </li>

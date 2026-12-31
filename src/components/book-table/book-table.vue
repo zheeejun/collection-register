@@ -53,8 +53,19 @@
                 >
                   {{ book.notes }}
                 </p>
-                <p v-if="book.rating" class="mt-1 text-xs text-amber-700" :aria-label="`${book.rating} 顆星，滿分 5 顆星`">{{ '★'.repeat(book.rating) }}{{ '☆'.repeat(5 - book.rating) }}</p>
-                <p v-if="book.review" class="mt-1 max-w-[420px] whitespace-pre-wrap wrap-anywhere text-xs text-gray-500">{{ book.review }}</p>
+                <p
+                  v-if="book.rating"
+                  class="mt-1 text-xs text-amber-700"
+                  :aria-label="`${book.rating} 顆星，滿分 5 顆星`"
+                >
+                  {{ "★".repeat(book.rating) }}{{ "☆".repeat(5 - book.rating) }}
+                </p>
+                <p
+                  v-if="book.review"
+                  class="mt-1 max-w-[420px] whitespace-pre-wrap wrap-anywhere text-xs text-gray-500"
+                >
+                  {{ book.review }}
+                </p>
               </div>
             </div>
           </td>
@@ -112,7 +123,8 @@
                 size="sm"
                 :disabled="saving"
                 @click="emit('review', book)"
-              >評價</li-button>
+                >評價</li-button
+              >
               <li-button
                 v-else-if="book.status !== 'borrowed'"
                 variant="primary"
@@ -124,7 +136,7 @@
               </li-button>
               <template v-else>
                 <LiCheckbox
-                  class="relative gap-1.5! whitespace-nowrap [&>input]:shrink-0 [&>input]:appearance-none [&>input]:rounded-sm [&>input]:border [&>input]:border-gray-400 [&>input]:bg-white [&>input:checked]:border-indigo-700 [&>input:checked]:bg-indigo-700 forced-colors:[&>input]:appearance-auto"
+                  class="cursor-pointer relative gap-1.5! whitespace-nowrap [&>input]:shrink-0 [&>input]:appearance-none [&>input]:rounded-sm [&>input]:border [&>input]:border-gray-400 [&>input]:bg-white [&>input:checked]:border-indigo-700 [&>input:checked]:bg-indigo-700 forced-colors:[&>input]:appearance-auto"
                   :model-value="!!book.hasReservation"
                   :disabled="saving"
                   :aria-label="`${book.title} 有人預約`"
@@ -138,28 +150,39 @@
                   有人預約
                 </LiCheckbox>
                 <li-button
+                  appearance="outlined"
+                  v-if="!book.hasReservation"
                   size="sm"
                   :disabled="saving || !!renewalBlockReason(book)"
                   :title="renewalBlockReason(book) || '從原到期日延長 28 天'"
                   @click="emit('renew', book)"
                   >已續借</li-button
                 >
-                <a
-                  v-if="!book.hasReservation && daysUntil(book.dueOn, today) >= 0 && daysUntil(book.dueOn, today) <= 3"
+                <li-button
+                  appearance="outlined"
+                  size="sm"
+                  v-if="
+                    !book.hasReservation &&
+                    daysUntil(book.dueOn, today) >= 0 &&
+                    daysUntil(book.dueOn, today) <= 3
+                  "
                   href="https://webpac.klccab.gov.tw/webpac/search.cfm"
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-transparent bg-gray-200 p-1.5 text-xs font-medium text-gray-900 hover:border-gray-500 hover:bg-white"
-                >線上續借</a>
+                  >線上續借</li-button
+                >
 
                 <li-button
                   size="sm"
+                  variant="success"
+                  appearance="outlined"
                   :disabled="saving"
                   @click="emit('return', book)"
                   >已歸還</li-button
                 >
               </template>
               <li-button
+                appearance="outlined"
                 size="sm"
                 :disabled="saving"
                 @click="emit('edit', book)"

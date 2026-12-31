@@ -48,6 +48,8 @@
           {{ sharing ? "產生連結中…" : "分享目前清單" }}
         </button>
         <li-button
+          appearance="outlined"
+          size="sm"
           variant="primary"
           :disabled="loading || saving || !!fatalError"
           @click="
@@ -238,6 +240,8 @@
           </div>
 
           <li-button
+            appearance="outlined"
+            size="sm"
             class="mt-4"
             variant="primary"
             v-if="!hasBookFilters"
