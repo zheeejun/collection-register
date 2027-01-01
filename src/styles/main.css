@@ -17,6 +17,23 @@
   @apply overflow-hidden rounded-lg border border-gray-200 bg-white text-gray-800 shadow-indigo-300/20 shadow-sm;
 }
 
+.book-list-table {
+  @apply w-full min-w-[740px] border-collapse text-left text-gray-800;
+}
+
+.book-list-table th {
+  @apply border-y border-[#e5e7f0] bg-[#fafafd] px-5 py-[13px] text-xs font-medium text-[#6d7288];
+}
+
+.book-list-table td {
+  @apply border-b border-[#eff0f5] px-5 py-[21px] align-middle text-[12px];
+}
+
+.book-list-table th:first-child,
+.book-list-table td:first-child {
+  @apply w-[36%] pl-6;
+}
+
 h1 {
   @apply text-3xl font-semibold tracking-wide;
 }

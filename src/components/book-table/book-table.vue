@@ -9,9 +9,7 @@
     @pointermove="drag"
     @lostpointercapture="dragging = false"
   >
-    <table
-      class="w-full min-w-[740px] border-collapse text-left text-gray-800 [&_th]:border-y [&_th]:border-[#e5e7f0] [&_th]:bg-[#fafafd] [&_th]:px-5 [&_th]:py-[13px] [&_th]:text-xs [&_th]:font-medium [&_th]:text-[#6d7288] [&_td]:border-b [&_td]:border-[#eff0f5] [&_td]:px-5 [&_td]:py-[21px] [&_td]:align-middle [&_td]:text-[12px] [&_th:first-child]:w-[36%] [&_th:first-child]:pl-6 [&_td:first-child]:w-[36%] [&_td:first-child]:pl-6"
-    >
+    <table class="book-list-table">
       <thead>
         <tr>
           <th scope="col">圖書資訊</th>

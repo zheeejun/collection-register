@@ -1,5 +1,6 @@
 import { computed, defineComponent, nextTick, ref, watch } from 'vue'
 import type { PropType } from 'vue'
+import { useTableDragScroll } from '../../composables/useTableDragScroll'
 import { ebookPlatformLabels } from '../../library'
 import type { ReadingListItem } from '../../library'
 import { LiButton, LiForm, LiFormField, LiIcon, LiInput, LiRadioButton, LiSelect, LiTextarea } from '../../li-components'
@@ -29,6 +30,7 @@ export default defineComponent({
   },
   setup(props, { emit }) {
     const draft = ref<ReadingListDraft | null>(null)
+    const editorForm = ref<{ $el: HTMLElement } | null>(null)
     const similarTitles = computed(() => {
       const query = draft.value?.title.trim().toLocaleLowerCase()
       if (!query) return []
@@ -39,7 +41,24 @@ export default defineComponent({
     const title = computed(() => props.kind === 'wish' ? '書籍願望清單' : '已購書籍')
     const formats = { ebook: '電子書', print: '紙本書' } as const
     const formatFilter = ref<'all' | 'ebook' | 'print'>('all')
-    const filteredItems = computed(() => formatFilter.value === 'all' ? props.items : props.items.filter(item => item.format === formatFilter.value))
+    const purchaseDateSort = ref<'none' | 'ascending' | 'descending'>('none')
+    const filteredItems = computed(() => {
+      const items = formatFilter.value === 'all' ? props.items : props.items.filter(item => item.format === formatFilter.value)
+      if (props.kind !== 'purchased' || purchaseDateSort.value === 'none') return items
+
+      const direction = purchaseDateSort.value === 'ascending' ? 1 : -1
+      return [...items].sort((first, second) => {
+        if (!first.purchasedOn || !second.purchasedOn) {
+          return Number(!first.purchasedOn) - Number(!second.purchasedOn)
+        }
+        return direction * first.purchasedOn.localeCompare(second.purchasedOn)
+      })
+    })
+
+    function togglePurchaseDateSort() {
+      purchaseDateSort.value = purchaseDateSort.value === 'ascending' ? 'descending' : 'ascending'
+    }
+
     async function showSimilarTitle(title: string) {
       const item = props.items.find(entry => entry.id !== draft.value?.id && entry.title.trim() === title)
       if (!item) return
@@ -55,6 +74,14 @@ export default defineComponent({
       // 複製既有項目，避免尚未儲存的修改直接影響清單。
       draft.value = item ? { ...item, ownership: item.ownership ?? '' } : { id: '', kind: props.kind, title: '', author: '', notes: '', ownership: '' }
       if (props.kind === 'purchased') draft.value.format ??= 'print'
+    }
+
+    async function editFromTable(item: ReadingListItem) {
+      edit(item)
+      await nextTick()
+      const editor = editorForm.value?.$el
+      editor?.scrollIntoView({ block: 'start', behavior: 'instant' })
+      editor?.querySelector<HTMLInputElement>('input[name="title"]')?.focus({ preventScroll: true })
     }
 
     async function save() {
@@ -76,6 +103,6 @@ export default defineComponent({
       if (await props.deleteItem(item) && draft.value?.id === item.id) draft.value = null
     }
 
-    return { draft, similarTitles, showSimilarTitle, title, formats, formatFilter, filteredItems, ebookPlatformLabels, edit, save, remove, emit }
+    return { draft, editorForm, similarTitles, showSimilarTitle, title, formats, formatFilter, filteredItems, purchaseDateSort, togglePurchaseDateSort, ebookPlatformLabels, edit, editFromTable, save, remove, emit, ...useTableDragScroll() }
   },
 })
