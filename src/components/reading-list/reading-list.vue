@@ -23,12 +23,13 @@
     <LiFormField label="作者">
       <LiInput v-model="draft.author" maxlength="300" />
     </LiFormField>
-    <LiFormField v-if="kind === 'purchased'" label="書籍格式" required>
-      <LiSelect v-model="draft.format" required>
-        <option value="" disabled>請選擇書籍格式</option>
-        <option v-for="(label, format) in formats" :key="format" :value="format">{{ label }}</option>
-      </LiSelect>
-    </LiFormField>
+    <fieldset v-if="kind === 'purchased'" class="text-sm">
+      <legend>書籍格式</legend>
+      <div class="mt-1.5 flex flex-wrap items-center gap-4">
+        <LiRadioButton class="scheme-light" v-model="draft.format" name="reading-book-format" value="print" :label="formats.print" />
+        <LiRadioButton class="scheme-light" v-model="draft.format" name="reading-book-format" value="ebook" :label="formats.ebook" />
+      </div>
+    </fieldset>
     <LiFormField v-if="kind === 'purchased' && draft.format === 'ebook'" label="電子書平台">
       <LiSelect v-model="draft.ebookPlatform" aria-label="電子書平台">
         <option value="">未指定</option>
@@ -37,6 +38,15 @@
     </LiFormField>
     <LiFormField v-if="kind === 'purchased'" label="購買日期">
       <LiInput v-model="draft.purchasedOn" type="date" max="9999-12-31" />
+    </LiFormField>
+    <LiFormField v-if="kind === 'purchased'" label="購買金額">
+      <LiInput
+        :model-value="draft.purchaseAmount?.toString()"
+        type="number"
+        min="0"
+        step="any"
+        @update:model-value="draft.purchaseAmount = $event === '' ? undefined : Number($event)"
+      />
     </LiFormField>
     <LiFormField label="備註" class="full-width">
       <LiTextarea v-model="draft.notes" maxlength="2000" rows="2" />

@@ -43,4 +43,5 @@ export interface ReadingListItem {
   format?: 'ebook' | 'print'
   ebookPlatform?: 'hyread' | 'kobo' | 'readmoo' | 'pubu' | 'eslite' | 'bok'
   purchasedOn?: string
+  purchaseAmount?: number
 }

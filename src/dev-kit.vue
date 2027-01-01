@@ -1,13 +1,15 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { LiButton, LiBreadcrumbs, LiForm, LiFormField, LiInput, LiSelect, LiTextarea, LiCheckbox, LiToast, LiTag, LiIconButton, LiIcon, DragHandleIcon, ChevronDownIcon } from './li-components'
+import { LiButton, LiBreadcrumbs, LiForm, LiFormField, LiInput, LiSelect, LiTextarea, LiCheckbox, LiRadioButton, LiToggle, LiToast, LiTag, LiIconButton, LiIcon, DragHandleIcon, ChevronDownIcon } from './li-components'
 
 const variants = ['primary', 'secondary', 'success', 'info', 'warn', 'help', 'danger', 'contrast'] as const
 const tagVariants = ['primary', 'secondary', 'success', 'info', 'warn', 'danger', 'contrast'] as const
 const appearances = ['filled', 'text', 'outlined', 'link'] as const
 const text = ref('範例文字')
 const choice = ref('one')
+const radioChoice = ref('one')
 const checked = ref(true)
+const toggled = ref(false)
 const showToast = ref(false)
 </script>
 
@@ -33,6 +35,18 @@ const showToast = ref(false)
           <LiFormField label="LiTextarea"><LiTextarea v-model="text" rows="2" /></LiFormField>
           <LiFormField label="停用"><LiInput model-value="停用狀態" disabled /></LiFormField>
           <LiCheckbox v-model="checked" label="LiCheckbox" /><LiCheckbox :model-value="true" label="已停用" disabled />
+          <fieldset>
+            <legend class="text-sm">LiRadioButton</legend>
+            <div class="mt-1.5 flex flex-wrap gap-4">
+              <LiRadioButton v-model="radioChoice" name="example-radio" value="one" label="選項一" />
+              <LiRadioButton v-model="radioChoice" name="example-radio" value="two" label="選項二" />
+              <LiRadioButton v-model="radioChoice" name="example-radio" value="three" label="已停用" disabled />
+            </div>
+          </fieldset>
+          <div class="flex flex-wrap gap-4">
+            <LiToggle v-model="toggled" label="LiToggle" />
+            <LiToggle :model-value="true" label="已停用" disabled />
+          </div>
         </LiForm>
       </section>
       <section class="space-y-4 rounded-xl border border-slate-200 bg-white p-6"><h2 class="text-xl font-semibold">圖示與提示</h2><div class="flex items-center gap-4"><LiIcon name="favicon" /><DragHandleIcon /><ChevronDownIcon /><LiIconButton aria-label="圖示按鈕"><ChevronDownIcon /></LiIconButton><LiButton @click="showToast = !showToast">切換 LiToast</LiButton></div><p class="text-sm text-slate-500">LiIcon · DragHandleIcon · ChevronDownIcon · LiIconButton · LiToast</p></section>

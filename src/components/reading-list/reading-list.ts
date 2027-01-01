@@ -2,7 +2,8 @@ import { computed, defineComponent, nextTick, ref, watch } from 'vue'
 import type { PropType } from 'vue'
 import { ebookPlatformLabels } from '../../library'
 import type { ReadingListItem } from '../../library'
-import { LiButton, LiForm, LiFormField, LiIcon, LiInput, LiSelect, LiTextarea } from '../../li-components'
+import { LiButton, LiForm, LiFormField, LiIcon, LiInput, LiRadioButton, LiSelect, LiTextarea } from '../../li-components'
+
 
 type ReadingListDraft = Omit<ReadingListItem, 'ebookPlatform' | 'ownership'> & {
   // 表單的「未指定」選項使用空字串，儲存資料則不包含空的平台值。
@@ -12,7 +13,7 @@ type ReadingListDraft = Omit<ReadingListItem, 'ebookPlatform' | 'ownership'> & {
 
 export default defineComponent({
   name: 'ReadingList',
-  components: { LiButton, LiForm, LiFormField, LiIcon, LiInput, LiSelect, LiTextarea },
+  components: { LiButton, LiForm, LiFormField, LiIcon, LiInput, LiRadioButton, LiSelect, LiTextarea },
   props: {
     kind: { type: String as PropType<ReadingListItem['kind']>, required: true },
     items: { type: Array as PropType<ReadingListItem[]>, required: true },
@@ -53,17 +54,19 @@ export default defineComponent({
       emit('cancelTransfer')
       // 複製既有項目，避免尚未儲存的修改直接影響清單。
       draft.value = item ? { ...item, ownership: item.ownership ?? '' } : { id: '', kind: props.kind, title: '', author: '', notes: '', ownership: '' }
+      if (props.kind === 'purchased') draft.value.format ??= 'print'
     }
 
     async function save() {
       if (!draft.value) return
-      const { ebookPlatform, purchasedOn, ownership, ...item } = draft.value
+      const { ebookPlatform, purchasedOn, purchaseAmount, ownership, ...item } = draft.value
       // 只保留適用於書籍格式和清單種類的選填欄位。
       const savedItem: ReadingListItem = {
         ...item,
         ...(ownership ? { ownership } : {}),
         ...(item.format === 'ebook' && ebookPlatform ? { ebookPlatform } : {}),
         ...(item.kind === 'purchased' && purchasedOn ? { purchasedOn } : {}),
+        ...(item.kind === 'purchased' && purchaseAmount !== undefined ? { purchaseAmount } : {}),
       }
       if (await props.saveItem(savedItem)) draft.value = null
     }
